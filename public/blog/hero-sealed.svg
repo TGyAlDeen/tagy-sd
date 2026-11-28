@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 510" font-family="ui-monospace,Menlo,monospace">
+  <style>
+    .box{fill:#12131b;stroke:#23252f;stroke-width:1.5}
+    .zone{fill:none;stroke:#30333f;stroke-width:1.2;stroke-dasharray:6 6}
+    .pill{fill:#12131b;stroke:#23252f;stroke-width:1.2}
+    .lbl{fill:#e5e7eb;font-size:14px;font-weight:600}
+    .sub{fill:#71717a;font-size:11.5px}
+    .row{fill:#a1a1aa;font-size:11.5px}
+    .cip{fill:#818cf8;font-size:11.5px}
+    .num{fill:#e5e7eb;font-size:12px;font-weight:600}
+    .cap{fill:#71717a;font-size:12px}
+    .line{stroke:#30333f;stroke-width:1.5;fill:none}
+    .key{fill:#34d399;opacity:0}
+    .plain{fill:#38bdf8;opacity:0}
+    .seal{fill:#818cf8;opacity:0}
+
+    @keyframes k{0%,1%{transform:translate(210px,130px);opacity:0}2%{opacity:1}13%{transform:translate(280px,200px);opacity:1}14%,100%{opacity:0}}
+    @keyframes p{0%,16%{transform:translate(210px,330px);opacity:0}17%{opacity:1}29%{transform:translate(280px,250px);opacity:1}30%,100%{opacity:0}}
+    @keyframes v{0%,32%{transform:translate(400px,160px);opacity:0}33%{opacity:1}35%{transform:translate(400px,36px)}38%{transform:translate(885px,36px)}39%,40%{transform:translate(885px,70px)}41%{transform:translate(885px,36px)}44%{transform:translate(400px,36px)}46%{transform:translate(400px,160px);opacity:1}47%,100%{opacity:0}}
+    @keyframes s{0%,48%{transform:translate(454px,219px);opacity:0}49%{opacity:1}56%{transform:translate(506px,219px);opacity:1}57%,100%{opacity:0}}
+    @keyframes r{0%,63%{transform:translate(494px,219px);opacity:0}64%{opacity:1}68%{transform:translate(454px,219px)}74%{transform:translate(274px,194px)}82%{transform:translate(204px,124px);opacity:1}83%,100%{opacity:0}}
+
+    @keyframes mem{0%,34%{opacity:0}36%,47%{opacity:1}49%,100%{opacity:0}}
+    @keyframes cipher{0%,55%{opacity:0}57%,97%{opacity:1}99%,100%{opacity:0}}
+    @keyframes pend{0%,55%{opacity:1}57%,97%{opacity:0}99%,100%{opacity:1}}
+    @keyframes opened{0%,82%{opacity:0}84%,95%{opacity:1}97%,100%{opacity:0}}
+
+    @keyframes s1{0%,15%{stroke:#34d399}17%,100%{stroke:#23252f}}
+    @keyframes s2{0%,15%{stroke:#23252f}17%,31%{stroke:#38bdf8}33%,100%{stroke:#23252f}}
+    @keyframes s3{0%,31%{stroke:#23252f}33%,47%{stroke:#38bdf8}49%,100%{stroke:#23252f}}
+    @keyframes s4{0%,47%{stroke:#23252f}49%,62%{stroke:#818cf8}64%,100%{stroke:#23252f}}
+    @keyframes s5{0%,63%{stroke:#23252f}65%,95%{stroke:#34d399}97%,100%{stroke:#23252f}}
+    @keyframes coreg{0%,33%{stroke:#23252f}35%,47%{stroke:#38bdf8}49%,56%{stroke:#818cf8}58%,100%{stroke:#23252f}}
+    @keyframes provg{0%,37%{stroke:#23252f}38%,41%{stroke:#38bdf8}43%,100%{stroke:#23252f}}
+    @keyframes recg{0%,55%{stroke:#23252f}57%,63%{stroke:#818cf8}66%,100%{stroke:#23252f}}
+    @keyframes clig{0%,82%{stroke:#23252f}84%,95%{stroke:#34d399}97%,100%{stroke:#23252f}}
+
+    .ak{animation:k 12s linear infinite}.ap{animation:p 12s linear infinite}.av{animation:v 12s linear infinite}
+    .as{animation:s 12s linear infinite}.ar{animation:r 12s linear infinite}
+    .amem{animation:mem 12s linear infinite}.acipher{animation:cipher 12s linear infinite}
+    .apend{animation:pend 12s linear infinite}.aopened{animation:opened 12s linear infinite}
+    .as1{animation:s1 12s linear infinite}.as2{animation:s2 12s linear infinite}.as3{animation:s3 12s linear infinite}
+    .as4{animation:s4 12s linear infinite}.as5{animation:s5 12s linear infinite}
+    .acore{animation:coreg 12s linear infinite}.aprov{animation:provg 12s linear infinite}
+    .arec{animation:recg 12s linear infinite}.acli{animation:clig 12s linear infinite}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}.key,.plain,.seal,.amem,.aopened,.apend{opacity:0}}
+  </style>
+  <rect width="1020" height="510" fill="#0f1017"/>
+
+  <!-- platform boundary -->
+  <rect class="zone" x="250" y="52" width="490" height="368" rx="14"/>
+  <text class="sub" x="266" y="408" fill="#a1a1aa">platform · holds no private key</text>
+
+  <!-- connectors with step numbers -->
+  <line class="line" x1="210" y1="130" x2="280" y2="200"/>
+  <line class="line" x1="210" y1="330" x2="280" y2="250"/>
+  <polyline class="line" points="400,160 400,36 885,36 885,70"/>
+  <line class="line" x1="460" y1="225" x2="500" y2="225"/>
+  <text class="num" x="234" y="150" fill="#34d399">1</text>
+  <text class="num" x="252" y="186" fill="#818cf8">5</text>
+  <text class="num" x="234" y="308" fill="#38bdf8">2</text>
+  <text class="num" x="640" y="30" fill="#38bdf8">3</text>
+  <text class="num" x="474" y="216" fill="#818cf8">4</text>
+
+  <!-- business client -->
+  <rect class="box acli" x="20" y="66" width="190" height="130" rx="12"/>
+  <text class="lbl" x="36" y="92">business client</text>
+  <text class="sub" x="36" y="112">makes a key pair</text>
+  <text class="sub" x="36" y="134" fill="#34d399">public key + digest →</text>
+  <text class="sub" x="36" y="154" fill="#f59e0b">private key · stays here</text>
+  <text class="aopened" x="36" y="180" fill="#34d399" font-size="12" font-weight="600" opacity="0">opened: Jane Doe</text>
+
+  <!-- mobile app -->
+  <rect class="box" x="20" y="290" width="190" height="104" rx="12"/>
+  <text class="lbl" x="36" y="318">mobile app</text>
+  <text class="sub" x="36" y="340">gets the digest,</text>
+  <text class="sub" x="36" y="358">the card signs it</text>
+  <text class="sub" x="36" y="376">sends cert + signature</text>
+
+  <!-- core -->
+  <rect class="box acore" x="280" y="160" width="180" height="130" rx="12"/>
+  <text class="lbl" x="296" y="186">core</text>
+  <text class="sub" x="296" y="206">decodes the certificate</text>
+  <text class="sub" x="296" y="224">then seals each field</text>
+  <text class="amem" x="296" y="252" fill="#38bdf8" font-size="11.5" opacity="0">reads: Jane Doe</text>
+  <text class="amem" x="296" y="270" fill="#38bdf8" font-size="11.5" opacity="0">born 1990 · checking</text>
+
+  <!-- stored record -->
+  <rect class="box arec" x="500" y="90" width="220" height="300" rx="12"/>
+  <text class="lbl" x="516" y="116">stored record</text>
+  <text class="sub" x="516" y="134">DynamoDB · expires</text>
+  <line x1="516" y1="146" x2="704" y2="146" stroke="#23252f"/>
+  <text class="row" x="516" y="168">status</text>
+  <text class="apend" x="620" y="168" fill="#71717a" font-size="11.5" opacity="0">pending</text>
+  <text class="acipher" x="620" y="168" fill="#e5e7eb" font-size="11.5">verified</text>
+  <text class="row" x="516" y="198">last_name</text>
+  <text class="cip acipher" x="620" y="198">9fQ2kL…</text>
+  <text class="row" x="516" y="224">first_name</text>
+  <text class="cip acipher" x="620" y="224">kL7xP0…</text>
+  <text class="row" x="516" y="250">year</text>
+  <text class="cip acipher" x="620" y="250">Zr0pW8…</text>
+  <text class="row" x="516" y="276">address</text>
+  <text class="cip acipher" x="620" y="276">m3VdQ1…</text>
+  <text class="sub acipher" x="516" y="306">+ 9 more fields, sealed</text>
+  <text class="sub" x="516" y="346" fill="#818cf8">opens only with the</text>
+  <text class="sub" x="516" y="364" fill="#818cf8">client's private key</text>
+
+  <!-- provider -->
+  <rect class="box aprov" x="790" y="70" width="190" height="86" rx="12"/>
+  <text class="lbl" x="806" y="98">provider</text>
+  <text class="sub" x="806" y="118">checks the card</text>
+  <text class="sub" x="806" y="138">sees it, by design</text>
+
+  <!-- what a leak would show -->
+  <rect class="box" x="790" y="212" width="190" height="178" rx="12" stroke="#f87171" stroke-opacity="0.55"/>
+  <text class="lbl" x="806" y="238">if the table leaks</text>
+  <text class="sub" x="806" y="258">backup, console, letter</text>
+  <text class="row" x="806" y="286">last_name</text>
+  <text class="cip" x="900" y="286">9fQ2kL…</text>
+  <text class="row" x="806" y="310">first_name</text>
+  <text class="cip" x="900" y="310">kL7xP0…</text>
+  <text class="sub" x="806" y="344" fill="#f87171">sealed fields stay</text>
+  <text class="sub" x="806" y="362" fill="#f87171">unreadable</text>
+  <line class="line" x1="720" y1="300" x2="790" y2="300" stroke-dasharray="3 4"/>
+
+  <!-- steps -->
+  <rect class="pill as1" x="20" y="430" width="188" height="50" rx="9"/>
+  <text class="num" x="32" y="451">1 · key + digest in</text>
+  <text class="sub" x="32" y="470">from the client</text>
+  <rect class="pill as2" x="218" y="430" width="188" height="50" rx="9"/>
+  <text class="num" x="230" y="451">2 · signed by the card</text>
+  <text class="sub" x="230" y="470">app → core, over TLS</text>
+  <rect class="pill as3" x="416" y="430" width="188" height="50" rx="9"/>
+  <text class="num" x="428" y="451">3 · decode + verify</text>
+  <text class="sub" x="428" y="470">core reads what it checks</text>
+  <rect class="pill as4" x="614" y="430" width="188" height="50" rx="9"/>
+  <text class="num" x="626" y="451">4 · seal + store</text>
+  <text class="sub" x="626" y="470">13 fields, ciphertext</text>
+  <rect class="pill as5" x="812" y="430" width="188" height="50" rx="9"/>
+  <text class="num" x="824" y="451">5 · open</text>
+  <text class="sub" x="824" y="470">client's private key</text>
+
+  <!-- moving markers: circle = readable, square = sealed -->
+  <circle class="key ak" r="6"/>
+  <circle class="plain ap" r="6"/>
+  <circle class="plain av" r="6"/>
+  <rect class="seal as" width="12" height="12" rx="2"/>
+  <rect class="seal ar" width="12" height="12" rx="2"/>
+
+  <text class="cap" x="20" y="503">circle = readable · square = sealed · sample values are made up</text>
+</svg>
