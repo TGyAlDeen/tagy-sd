@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 510" font-family="ui-monospace,Menlo,monospace">
+  <style>
+    .box{fill:#12131b;stroke:#23252f;stroke-width:1.5}
+    .zone{fill:none;stroke:#30333f;stroke-width:1.2;stroke-dasharray:6 6}
+    .lbl{fill:#e5e7eb;font-size:14px;font-weight:600}
+    .sub{fill:#71717a;font-size:11.5px}
+    .num{font-size:12px;font-weight:600}
+    .cap{fill:#71717a;font-size:12px}
+    .line{stroke:#30333f;stroke-width:1.5;fill:none}
+    .m{opacity:0}
+
+    @keyframes d1{0%,1%{transform:translate(200px,115px);opacity:0}2%{opacity:1}6%{transform:translate(250px,115px);opacity:1}7%,100%{opacity:0}}
+    @keyframes d2{0%,10%{transform:translate(430px,115px);opacity:0}11%{opacity:1}16%{transform:translate(480px,115px);opacity:1}17%,100%{opacity:0}}
+    @keyframes d3{0%,19%{transform:translate(480px,170px);opacity:0}20%{opacity:1}28%{transform:translate(200px,250px);opacity:1}29%,100%{opacity:0}}
+    @keyframes d4{0%,35%{transform:translate(200px,320px);opacity:0}36%{opacity:1}44%{transform:translate(480px,320px);opacity:1}45%,100%{opacity:0}}
+    @keyframes d5{0%,43%{transform:translate(590px,170px);opacity:0}44%{opacity:1}48%{transform:translate(590px,250px);opacity:1}49%,100%{opacity:0}}
+    @keyframes d6{0%,51%{transform:translate(700px,295px);opacity:0}52%{opacity:1}56%{transform:translate(790px,295px);opacity:1}57%,100%{opacity:0}}
+    @keyframes d7{0%,63%{transform:translate(520px,250px);opacity:0}64%{opacity:1}66%{transform:translate(520px,210px)}71%{transform:translate(110px,210px)}73%{transform:translate(110px,170px);opacity:1}74%,100%{opacity:0}}
+    @keyframes rp{0%,80%{transform:translate(200px,425px);opacity:0}81%{opacity:1}86%{transform:translate(500px,340px)}87%{transform:translate(700px,295px)}90%{transform:translate(790px,295px);opacity:1}91%,100%{opacity:0}}
+
+    @keyframes gedge{0%,5%{stroke:#23252f}7%,11%{stroke:#38bdf8}13%,100%{stroke:#23252f}}
+    @keyframes grec{0%,15%{stroke:#23252f}17%,22%{stroke:#818cf8}24%,100%{stroke:#23252f}}
+    @keyframes gapp{0%,27%{stroke:#23252f}29%,36%{stroke:#34d399}38%,100%{stroke:#23252f}}
+    @keyframes gcore{0%,43%{stroke:#23252f}45%,52%{stroke:#38bdf8}54%,100%{stroke:#23252f}}
+    @keyframes gprov{0%,55%{stroke:#23252f}57%,65%{stroke:#34d399}67%,88%{stroke:#23252f}90%,97%{stroke:#f87171}99%,100%{stroke:#23252f}}
+    @keyframes gcli{0%,72%{stroke:#23252f}74%,80%{stroke:#34d399}82%,100%{stroke:#23252f}}
+    @keyframes gold{0%,79%{stroke:#23252f}81%,88%{stroke:#f87171}90%,100%{stroke:#23252f}}
+    @keyframes tdig{0%,15%{opacity:0}17%,99%{opacity:1}100%{opacity:0}}
+    @keyframes tok{0%,56%{opacity:0}58%,66%{opacity:1}68%,100%{opacity:0}}
+    @keyframes tmatch{0%,73%{opacity:0}75%,80%{opacity:1}82%,100%{opacity:0}}
+    @keyframes tbad{0%,89%{opacity:0}91%,97%{opacity:1}99%,100%{opacity:0}}
+
+    .a1{animation:d1 16s linear infinite}.a2{animation:d2 16s linear infinite}.a3{animation:d3 16s linear infinite}
+    .a4{animation:d4 16s linear infinite}.a5{animation:d5 16s linear infinite}.a6{animation:d6 16s linear infinite}
+    .a7{animation:d7 16s linear infinite}.arp{animation:rp 16s linear infinite}
+    .gedge{animation:gedge 16s linear infinite}.grec{animation:grec 16s linear infinite}.gapp{animation:gapp 16s linear infinite}
+    .gcore{animation:gcore 16s linear infinite}.gprov{animation:gprov 16s linear infinite}.gcli{animation:gcli 16s linear infinite}
+    .gold{animation:gold 16s linear infinite}
+    .tdig{animation:tdig 16s linear infinite}.tok{animation:tok 16s linear infinite}
+    .tmatch{animation:tmatch 16s linear infinite}.tbad{animation:tbad 16s linear infinite}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}.m,.tok,.tmatch,.tbad{opacity:0}}
+  </style>
+  <rect width="1020" height="510" fill="#0f1017"/>
+
+  <!-- platform boundary -->
+  <rect class="zone" x="236" y="44" width="480" height="420" rx="14"/>
+  <text class="sub" x="252" y="484" fill="#a1a1aa">platform</text>
+
+  <!-- connectors -->
+  <line class="line" x1="200" y1="115" x2="250" y2="115"/>
+  <line class="line" x1="430" y1="115" x2="480" y2="115"/>
+  <line class="line" x1="480" y1="170" x2="200" y2="250" stroke-dasharray="4 5"/>
+  <line class="line" x1="200" y1="320" x2="480" y2="320"/>
+  <line class="line" x1="590" y1="170" x2="590" y2="250"/>
+  <line class="line" x1="700" y1="295" x2="790" y2="295"/>
+  <polyline class="line" points="520,250 520,210 110,210 110,170" stroke-dasharray="4 5"/>
+  <line class="line" x1="200" y1="425" x2="500" y2="340" stroke-dasharray="3 4"/>
+
+  <text class="num" x="207" y="106" fill="#38bdf8">1</text>
+  <text class="num" x="437" y="106" fill="#818cf8">2</text>
+  <text class="sub" x="262" y="246" fill="#818cf8">3 · digest to the app</text>
+  <text class="sub" x="262" y="312" fill="#34d399">4 · cert + signature</text>
+  <text class="sub" x="600" y="230" fill="#818cf8">5 · digest</text>
+  <text class="sub" x="300" y="203" fill="#818cf8">6 · result + digest</text>
+
+  <!-- business client -->
+  <rect class="box gcli" x="20" y="60" width="180" height="110" rx="12"/>
+  <text class="lbl" x="34" y="86">business client</text>
+  <text class="sub" x="34" y="108">sends the data,</text>
+  <text class="sub" x="34" y="126">or just its hash</text>
+  <text class="tmatch" x="34" y="154" fill="#34d399" font-size="12" font-weight="600" opacity="0">matches its hash ✓</text>
+
+  <!-- REST edge -->
+  <rect class="box gedge" x="250" y="60" width="180" height="110" rx="12"/>
+  <text class="lbl" x="264" y="86">REST edge</text>
+  <text class="sub" x="264" y="108">hashes with SHA-256,</text>
+  <text class="sub" x="264" y="126">keeps 32 bytes</text>
+
+  <!-- stored request -->
+  <rect class="box grec" x="480" y="60" width="220" height="110" rx="12"/>
+  <text class="lbl" x="494" y="86">stored request</text>
+  <text class="tdig" x="494" y="110" fill="#818cf8" font-size="12">digest 3f9a…c21</text>
+  <text class="sub" x="494" y="132">the version trusted</text>
+  <text class="sub" x="494" y="150">from here on</text>
+
+  <!-- mobile app -->
+  <rect class="box gapp" x="20" y="250" width="180" height="128" rx="12"/>
+  <text class="lbl" x="34" y="276">mobile app</text>
+  <text class="sub" x="34" y="298">shows company</text>
+  <text class="sub" x="34" y="316">and reason</text>
+  <text class="sub" x="34" y="338">PIN + tap the card</text>
+  <text class="sub" x="34" y="360" fill="#34d399">card signs the digest</text>
+
+  <!-- core -->
+  <rect class="box gcore" x="480" y="250" width="220" height="90" rx="12"/>
+  <text class="lbl" x="494" y="276">core</text>
+  <text class="sub" x="494" y="298">sends cert, signature</text>
+  <text class="sub" x="494" y="316">and the stored digest</text>
+
+  <!-- provider -->
+  <rect class="box gprov" x="790" y="240" width="210" height="130" rx="12"/>
+  <text class="lbl" x="804" y="266">provider</text>
+  <text class="sub" x="804" y="288">is the card valid?</text>
+  <text class="sub" x="804" y="306">did it sign this digest?</text>
+  <text class="tok" x="804" y="340" fill="#34d399" font-size="12" font-weight="600" opacity="0">✓ valid  ✓ this digest</text>
+  <text class="tbad" x="804" y="340" fill="#f87171" font-size="12" font-weight="600" opacity="0">✗ signed another digest</text>
+
+  <!-- replayed signature -->
+  <rect class="box gold" x="20" y="400" width="180" height="50" rx="10"/>
+  <text class="sub" x="34" y="421" fill="#a1a1aa">replayed signature</text>
+  <text class="sub" x="34" y="439">from another request</text>
+
+  <!-- moving markers -->
+  <circle class="m a1" r="6" fill="#38bdf8"/>
+  <circle class="m a2" r="6" fill="#818cf8"/>
+  <circle class="m a3" r="6" fill="#818cf8"/>
+  <circle class="m a4" r="6" fill="#34d399"/>
+  <circle class="m a5" r="6" fill="#818cf8"/>
+  <circle class="m a6" r="6" fill="#38bdf8"/>
+  <circle class="m a7" r="6" fill="#818cf8"/>
+  <circle class="m arp" r="6" fill="#f87171"/>
+
+  <text class="cap" x="20" y="503">the signature must match the digest the platform stored · a signature over any other digest fails</text>
+</svg>
