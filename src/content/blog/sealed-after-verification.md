@@ -25,7 +25,7 @@ Nothing about this is special to identity checks. It fits anywhere a service han
 - **A referral or booking platform.** It carries test results from a lab to a clinic.
 - **A relay between two companies.** A webhook forwarder or a queue moves a payload that only the receiver cares about.
 
-And it's worth saying where it doesn't fit, too. If the service in the middle needs the data later, to search it, to answer support questions about it, or to process it a second time, this pattern will fight you.
+It doesn't fit everywhere, though. If the service in the middle needs the data later, to search it, to answer support questions about it, or to process it a second time, this pattern will fight you.
 
 ## The system I'm describing
 
@@ -33,7 +33,7 @@ The system I worked on is the first case on that list. In [the gRPC post](/blog/
 
 Quick reminder of how it works. A business asks for a one-time identity check, a person taps their government ID card on their phone, and the platform verifies the card with an external provider. I've changed the names in the code snippets, but the shapes are real.
 
-The platform runs more than one kind of check, and I'm going to stay with one of them here: the check built on the card's signing certificate. For that check the short version is simple. Every personal field the platform stores, it stores sealed, and it has no way to decrypt any of them.
+The platform runs more than one kind of check, and I'm going to stay with one of them here: the check built on the card's signing certificate. For that check the short version is simple. Every personal detail it reads from the card, the name, the birth date, the gender and the address, it stores sealed, and it has no way to decrypt any of them.
 
 Not every document gets that treatment, and I don't want to pretend otherwise. Checks built on other documents, a driving licence for example, or a passport, don't all work this way, and in some of those flows the data can pass through the system in plain text. They deserve their own look, so for now I'm keeping to the case where the sealing holds all the way through. Nothing about those documents stops them from working the same way, though. The client sends a public key, the core seals each field once the provider says yes, and the rest of this post applies to them too.
 
@@ -45,15 +45,15 @@ The mobile app reads the card and sends us two things from its chip: the card's 
 
 That's exactly why I don't call this end-to-end encryption, even though it would sound nicer. End-to-end means only the two ends can ever read the content. Here, there's a party in the middle that reads it once, on purpose, because reading it is the whole service.
 
-The interesting part comes after. Once the check is done, the platform only needs two things: to remember whether it succeeded, and to pass the result to the business that asked. It doesn't need the name anymore. So it gives up the ability to read it.
+Once the check is done, the platform only needs two things: to remember whether it succeeded, and to pass the result to the business that asked. It doesn't need the name anymore. So it gives up the ability to read it.
 
 ## The key arrives with the request
 
 Here's how that works. Before anything starts, the business client creates an [X25519](https://www.rfc-editor.org/rfc/rfc7748) key pair. It keeps the private half to itself, and it sends us the public half in the same call that creates the verification.
 
-That public key is 32 bytes, base64-encoded, and the REST edge rejects anything that doesn't decode to exactly 32. The core stores it right next to the request.
+That public key is 32 bytes, base64-encoded, and the REST edge rejects anything that doesn't decode to exactly 32. The core stores it right next to the request. So the key is already in place before the person even taps their card, and the result is sealed the moment it exists. The record never holds a readable copy of those fields, not even for a second.
 
-Now notice what the platform doesn't have here: a key pair of its own for this data. There's no private key on our side at all, so there's nothing for us to rotate, nothing for us to leak, and nothing for anyone to ask us for.
+The platform, on the other hand, has no key pair of its own for this data. There's no private key on our side at all, so there's nothing for us to rotate, nothing for us to leak, and nothing for anyone to ask us for.
 
 ## What the card signs
 
@@ -61,9 +61,9 @@ There's one more input I skipped, and it's the one that ties the whole check to 
 
 When the business creates a verification, it also sends us the data it wants the person to sign. It can send the raw bytes, up to 4 MB, and the REST edge hashes them with SHA-256. Or it can hash the data itself and send only the 32-byte digest. Either way, what the platform keeps is the digest.
 
-The mobile app picks up that digest when it loads the request, and hands it to the card together with the person's signing PIN. The card signs it, and the signing key stays on the card's chip the whole time. So what comes back to us is the card's certificate and a signature over that one digest. When the core asks the provider to check the card, it sends the certificate, the signature and the digest together. The provider isn't only checking that the card is valid. It's checking that this card signed this request's data.
+The mobile app picks up that digest when it loads the request, and hands it to the card together with the person's signing PIN. The card signs it, and the signing key stays on the card's chip the whole time. So what comes back to us is the card's certificate and a signature over that one digest. When the core asks the provider to check the card, it sends the certificate, the signature and the digest together. So the provider checks two things: that the card is valid, and that this card signed this request's data.
 
-Notice how well that fits with the rest of the design. If the client sends only the digest, its document never reaches us at all; all we ever hold is a hash of it. And the digest goes back to the client with the result, so it can match the answer to the data it asked to have signed.
+That fits the rest of the design. If the client sends only the digest, its document never reaches us at all; all we ever hold is a hash of it. And the digest goes back to the client with the result, so it can match the answer to the data it asked to have signed.
 
 ## Sealing it, one field at a time
 
@@ -75,7 +75,7 @@ sealed, err := box.SealAnonymous(nil, []byte(value), &clientKey, rand.Reader)
 
 What that call produces is called a [sealed box](https://doc.libsodium.org/public-key_cryptography/sealed_boxes). We use it through [Go's `nacl/box` package](https://pkg.go.dev/golang.org/x/crypto/nacl/box), which is interoperable with libsodium.
 
-The trick is in how it's built. For every single message, the library creates a throwaway key pair, uses it together with the recipient's public key to encrypt, and then erases the throwaway secret. So the moment the call returns, even the sender can't open what it just wrote, and only whoever holds the recipient's private key can.
+The trick is in how it's built. For every message, the library creates a throwaway key pair, uses it together with the recipient's public key to encrypt, and then erases the throwaway secret. So the moment the call returns, even the sender can't open what it just wrote, and only whoever holds the recipient's private key can.
 
 The core does this for thirteen fields: the parts of the name, the gender, the three parts of the date of birth, and the parts of the address. Things like the status of the check and the time it finished stay readable, and they have to, because the platform still needs to be able to tell you whether a check went through.
 
