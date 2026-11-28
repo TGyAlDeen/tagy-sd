@@ -1,63 +1,65 @@
 ---
 title: "Two outboxes, one pattern"
-description: "Cloud Tasks for commands, Pub/Sub for events — same transactional outbox, same relay shape, same HTTP delivery. The only real fork is the middle layer, and who owns the routing."
+description: "Cloud Tasks for commands, Pub/Sub for events: the same transactional outbox, the same relay shape, the same HTTP delivery. The only real fork is the middle layer, and who owns the routing."
 pubDate: "2026-09-01"
 heroImage: "/blog/hero-two-outboxes.svg"
 ---
 
-I've come to judge async architectures by one question: **when a new service needs to react to something, whose Terraform changes?** On the platform where I learned to ask it — a dozen Go microservices on Cloud Run with Cloud Spanner underneath — the answer split the whole messaging design cleanly in two, and the split taught me more about commands versus events than any book had.
+This post is about how one platform used two message systems, Cloud Tasks and Pub/Sub, behind the same transactional outbox pattern. I'll describe what the two paths share, the one place they differ, an example of each, the dedup rule that protects against a relay crash, and why keeping a single transport mattered.
 
-Every async hop in that system is the same move: write the message into Spanner *inside the business transaction*, let a relay push it onto a managed GCP service, receive it back as an authenticated HTTP POST. The [transactional outbox](/blog/transactional-outbox-event-driven-microservices/) covers why the first step matters. This post is about the fork in the middle: **Cloud Tasks for point-to-point commands, Pub/Sub for fan-out events** — and why the interesting difference isn't throughput or semantics, but ownership.
+The platform was a dozen Go microservices on Cloud Run with Cloud Spanner underneath. Every async hop in it works the same way: write the message into Spanner inside the business transaction, let a relay push it onto a managed GCP service, and receive it back as an authenticated HTTP POST. The [transactional outbox](/blog/transactional-outbox-event-driven-microservices/) post covers why the first step matters. This one is about the fork in the middle. Cloud Tasks carries point-to-point commands and Pub/Sub carries fan-out events, and the useful way to tell them apart is to ask whose Terraform changes when a new service needs to react to something.
 
 ## The shared pattern
 
-A service never publishes directly. It inserts a row into one of two outbox tables — `tasksMessages` or `pubsubMessages` — in the same Spanner transaction as its business data, so a message can never exist without its data or vice versa. A dedicated single-instance Cloud Run relay per table polls for unpublished rows and hands them to the managed service. And on the receiving end, consumers never run queue-client code: delivery is always an OIDC-signed HTTP POST to a normal route behind the load balancer.
+A service never publishes directly. It inserts a row into one of two outbox tables, `tasksMessages` or `pubsubMessages`, in the same Spanner transaction as its business data, so a message can't exist without its data and the data can't exist without its message. Each table has a dedicated single-instance Cloud Run relay that polls for unpublished rows and hands them to the managed service. On the receiving end, consumers never run queue-client code. Delivery is always an OIDC-signed HTTP POST to a normal route behind the load balancer.
 
-That last property is worth pausing on. Because both paths deliver as plain HTTP, a message handler is just an endpoint — same middleware, same auth context propagation, same logging, same local testing story as any synchronous route. The messaging infrastructure is invisible at the point where business logic lives.
+Because both paths deliver over plain HTTP, a message handler is an ordinary endpoint. It gets the same middleware, the same propagation of auth context, the same logging and the same local testing as any synchronous route. The business logic never sees the messaging infrastructure.
 
 ## The fork: who owns the routing
 
-In Spanner the two message rows look almost identical. The tell is one field, and where the Terraform lives:
+In Spanner the two kinds of message row look almost the same. They differ in one field, and in where the Terraform lives:
 
-| | Cloud Tasks — command | Pub/Sub — event |
+| | Cloud Tasks (command) | Pub/Sub (event) |
 |---|---|---|
 | Routing field | `queueId` → one pre-bound endpoint | `topicId` → broadcast channel |
-| Destination lives in | the **producer's** Terraform — queue and target path defined together | each **consumer's** Terraform — its own subscription, its own path |
-| Producer knows receivers? | Yes — it even builds the HTTP headers | No — zero knowledge of subscribers |
+| Destination lives in | the **producer's** Terraform, with queue and target path defined together | each **consumer's** Terraform, with its own subscription and its own path |
+| Producer knows receivers? | Yes, it even builds the HTTP headers | No, it has zero knowledge of subscribers |
 | Copies delivered | exactly one handler | one per subscription |
-| Flow control | per-queue dispatch rate + concurrency caps | none per consumer — push scales up |
-| Dedup | task ID = message ID; duplicate enqueue returns `AlreadyExists` | none — consumers must be idempotent |
+| Flow control | per-queue dispatch rate + concurrency caps | none per consumer; push scales up |
+| Dedup | task ID = message ID; duplicate enqueue returns `AlreadyExists` | none; consumers must be idempotent |
 | Adding a receiver | change the producer's infra | consumer adds a subscription; producer untouched |
 | Semantics | "call this endpoint later, with retries" | "this happened; react if you care" |
 
-Read the third row twice — it's the whole distinction. A **command** is the producer's business: it knows exactly who must act, so the destination belongs in the producer's config. An **event** is the consumers' business: the producer names a fact (`user-account-created`) and every interested service attaches itself in its *own* infrastructure. The platform's tech policy made Cloud Tasks the default for all async work, reserving Pub/Sub for the handful of genuine domain events where multiple services must react — which kept "should this be an event?" a deliberate design conversation instead of a default.
+The row about whether the producer knows its receivers holds the distinction. A command is the producer's business. The producer knows who has to act, so the destination belongs in the producer's config. An event is the consumers' business. The producer names a fact, such as `user-account-created`, and every interested service attaches itself in its own infrastructure.
 
-## Path A in action: a service queuing work for itself
+The platform's tech policy made Cloud Tasks the default for all async work and kept Pub/Sub for the few real domain events where several services have to react. That way "should this be an event?" stayed a deliberate design conversation.
 
-The cleanest command example has the producer and consumer as the *same service*. When an external partner posts an order-completion notification, the commerce service inserts the business rows and a task row in one transaction and returns 200 immediately. The relay picks up the row, buffers a task, and Cloud Tasks POSTs it back — to a different endpoint *on the same service* — where the heavy work happens: confirmation email through the mail gateway, payment capture through billing.
+## A command: a service queuing work for itself
 
-The partner's request ends at the database commit. Everything expensive rides the task, with retries on non-2xx and per-queue rate limiting — durability for work that had no business running inside someone else's HTTP request.
+The cleanest command example has the same service as producer and consumer. When an external partner posts an order-completion notification, the commerce service inserts the business rows and a task row in one transaction and returns 200 immediately. The relay picks up the row and buffers a task, and Cloud Tasks POSTs it back to a different endpoint on the same service. The heavy work happens there: a confirmation email through the mail gateway, and payment capture through billing.
 
-## Why the dedup rule exists: the relay crash window
+The partner's request ends at the database commit. Everything expensive is carried by the task, with retries on non-2xx responses and per-queue rate limiting. Work like that shouldn't run inside someone else's HTTP request.
 
-Setting the Cloud Tasks task ID to the outbox `messageId` closes a precise gap:
+## The dedup rule and the relay crash window
 
-1. Relay reads the row and creates the task in Cloud Tasks.
-2. Relay crashes **before** writing `publishedAt` back to Spanner.
-3. Next tick, the row still looks unpublished — the relay creates the task again.
-4. Cloud Tasks sees the same task ID and rejects with `AlreadyExists`.
+Setting the Cloud Tasks task ID to the outbox `messageId` closes a specific gap:
+
+1. The relay reads the row and creates the task in Cloud Tasks.
+2. The relay crashes before it writes `publishedAt` back to Spanner.
+3. On the next tick the row still looks unpublished, so the relay creates the task again.
+4. Cloud Tasks sees the same task ID and rejects it with `AlreadyExists`.
 5. The relay treats that as success and marks the row published.
 
-Without that one line — the relay explicitly ignoring `AlreadyExists` — every relay crash could double-send order emails or double-capture payments. Pub/Sub has no equivalent mechanism, which is exactly why the policy's other half exists: Pub/Sub consumers must be idempotent themselves.
+That depends on one line, where the relay explicitly ignores `AlreadyExists`. Without it, any relay crash could send order emails twice or capture a payment twice. Pub/Sub has no equivalent mechanism, which is why the other half of the policy exists: Pub/Sub consumers have to be idempotent themselves.
 
-## Path B in action: signup fan-out
+## An event: signup fan-out
 
-When a user signs up, the identity service inserts the user rows *and* the event row in one transaction, naming only a topic. The relay publishes it, and the push subscriptions deliver a copy each: the points service initializes an account, the notification service creates default settings — and the identity service *itself* subscribes, assigning a referral code in a handler of its own.
+When a user signs up, the identity service inserts the user rows and the event row in one transaction, and names only a topic. The relay publishes it, and each push subscription delivers a copy. The points service initializes an account. The notification service creates default settings. The identity service subscribes too, and assigns a referral code in a handler of its own.
 
-That last subscription is my favorite detail in the whole design. The producer subscribing to its own topic proves the decoupling is real: even the producer's *own* follow-up work rides the event rather than the signup transaction. Signup stays a minimal atomic write; everything downstream — including downstream-in-the-same-service — is a reaction. And when a new service later needed to react to signups, the change was one subscription in that service's Terraform. The identity service never knew.
+That last subscription shows the decoupling is real. Even the producer's own follow-up work is carried by the event and stays out of the signup transaction. Signup remains a minimal atomic write, and everything after it is a reaction, including the work that happens in the same service. When a new service later needed to react to signups, the change was one subscription in that service's Terraform, and the identity service never knew about it.
 
-## One transport to rule them out
+## One transport
 
-A closing observation that shaped how the whole system felt to operate: **there is no gRPC anywhere.** Sync APIs, Cloud Tasks dispatch, Pub/Sub push — every service-to-service call is HTTP/JSON with OIDC tokens and an authentication-context header propagated through. gRPC appears only inside the cloud SDKs and local emulators. One transport means one middleware stack, one way to read a trace, one way to `curl` a handler in anger — and it's what makes "consumers are just endpoints" true for the async paths too.
+There is no gRPC anywhere in this system. Sync APIs, Cloud Tasks dispatch and Pub/Sub push are all HTTP/JSON, with OIDC tokens and an authentication-context header propagated through every call. gRPC appears only inside the cloud SDKs and the local emulators. One transport means one middleware stack, one way to read a trace and one way to `curl` a handler when something is wrong. It's also what makes "consumers are ordinary endpoints" true for the async paths.
 
-The decision rule I carry forward: **route commands through infrastructure the producer owns; route events through infrastructure the consumers own.** If you can't decide which side of the table a message sits on, you haven't yet decided whether the producer is allowed to know who's listening — and that, not the queue technology, is the actual architectural choice.
+The rule I'd carry to another system is to route commands through infrastructure the producer owns, and events through infrastructure the consumers own. If you can't tell which column of the table a message belongs in, you haven't yet decided whether the producer is allowed to know who is listening. That decision is the architectural choice here, more than the queue technology is.
