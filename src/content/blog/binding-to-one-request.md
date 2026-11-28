@@ -6,78 +6,68 @@ heroImage: "/blog/hero-binding.svg"
 heroImageAlt: "Diagram: the business client sends data, the REST edge hashes it into a digest that the platform stores, the mobile app hands the digest to the card, the card signs it, and the core sends certificate, signature and the stored digest to the provider, which checks both the card and the signature; the digest goes back to the client with the result."
 ---
 
-Here's a question that sounds pedantic until you think about it for a minute. Someone taps a valid government ID card, the card produces a valid signature, and the provider confirms the card is real. What exactly has been proven?
+This is the third post I've written about an identity-verification system I worked on. The [first one](/blog/grpc-one-core-two-contracts/) was about how the mobile app and the business clients talk to it. The [second](/blog/sealed-after-verification/) was about how it stores personal data in a form it can't read back. That second post had a section about something called the digest, and it wasn't clear there. It needed more explanation than that post had room for, so I took it out and gave it this one.
 
-That the card is real, and that whoever held it knew the PIN. It hasn't yet proven that this person agreed to *this* request. A signature by itself is just bytes. If it isn't tied to something specific, nothing stops a signature made for one check from being presented again for another.
+If you haven't read the other two, you don't need to. The whole system fits in three sentences. A business, say a bank, wants to confirm who a person is. The person holds their government ID card against their phone and types a PIN. The platform checks the card with an external provider and tells the bank what it found.
 
-In [the sealing post](/blog/sealed-after-verification/) I walked through how the identity-verification system I worked on keeps personal data unreadable once it's verified. I skipped one input there, because it deserves its own space: the digest. It's the piece that binds the card's signature to one specific request. A **digest** is a fixed-size fingerprint of some data; here, a 32-byte SHA-256 hash.
+What I want to explain here is one small question inside that flow: when the card signs something during that tap, what is it signing? The answer is what makes the difference between "this is a real card" and "this person agreed to this exact thing". I'll go through it the way I'd explain it to a colleague, starting with the people involved, then signatures in general, and only then the engineering.
 
-## What it looks like from each side
+## Start with a paper signature
 
-Before any of the engineering, picture it from the two people involved.
+Think about signing a contract on paper. Your signature goes on the page itself, right under the text. Nobody has to ask which document you signed, because the ink is on it.
 
-Start with the person. Say they're opening a bank account, or signing a rental contract, on their phone. At the point where they'd normally sign on paper or upload a photo of their ID, the app asks them to confirm with their ID card instead. They see which company is asking and why, they enter their card's signing PIN, and they hold the card to the phone. From their side that's the whole thing: one screen, one PIN, one tap.
+A digital signature doesn't work like that. It's a separate little blob of bytes that a card or a key produces. On its own it isn't attached to anything. So the first thing any digital signing system has to settle is: attached to what?
 
-Now the business. A bank opening an account needs to know two things. First, that this is a real person holding a real ID. Second, that this person agreed to open this account, on these terms, today. A lender or a landlord needs the same two things for a contract. The first is identity. The second is consent to something specific, and consent to something specific is what a signature is for.
+That question matters a lot to the two sides of an identity check.
 
-## Signing a document means signing its hash
+For the person it's simple. They're opening a bank account or signing a rental contract on their phone, and at the point where they would have signed on paper, the app asks them to confirm with their ID card. They see which company is asking and why, they type the card's signing PIN, they hold the card to the phone, and they're done.
 
-A signature is what connects the two sides. When a document is signed digitally, the card doesn't sign the whole document. [Digital signature schemes](https://www.rfc-editor.org/rfc/rfc8017#section-8.2) sign a hash of it instead. The document goes through a hash function such as SHA-256, which turns it into a short, fixed-size fingerprint, and the card signs that fingerprint.
+The bank needs more than "a real card was tapped", though. It needs to know that this person agreed to open this account, on these terms. A landlord or a lender needs the same thing about a contract. If the signature only proves that a valid card was present, then in principle a signature captured during one check could be shown again for a different one, and nothing in the signature itself would give that away.
 
-That's enough, because finding a different document with the same fingerprint is practically impossible. If even one character of the contract changes, its fingerprint no longer matches the signed one. So whoever has the document and the signature can hash the document again, check the signature against the card's certificate, once that certificate is confirmed to be valid, and know two things: this card signed it, and the document hasn't changed since.
+## The fingerprint
 
-In this system the provider runs that check, and the business gets the answer back together with the fingerprint, so it can match the result against its own copy of the document.
+The way digital signatures solve this is older than this system and not specific to it. The card signs a fingerprint of the document instead of the document itself.
 
-## What the client sends
+You run the document through a hash function such as [SHA-256](https://csrc.nist.gov/pubs/fips/180-4/upd1/final), and what comes out is 32 bytes. Change one character in the document and you get a completely different 32 bytes, and finding a second document with the same fingerprint is practically impossible. That fingerprint is called a **digest**, and [signature schemes sign the digest](https://www.rfc-editor.org/rfc/rfc8017#section-8.2), not the document.
 
-When a business creates a verification, it sends us the data it wants the person to sign. It has two ways to do that.
+So now the signature is attached to something. Anyone who has the document can hash it again, and if the result matches the digest that was signed, and the card's certificate is valid, they know this card signed this document and the document hasn't changed since.
 
-It can send the raw bytes, up to 4 MB, and the REST edge hashes them with [SHA-256](https://csrc.nist.gov/pubs/fips/180-4/upd1/final). Or it can hash the data itself and send only the digest.
+## What the business sends
 
-If it sends a digest, the edge accepts two shapes of it. One is the plain 32-byte SHA-256 hash. The other is 51 bytes: a fixed 19-byte prefix followed by the same 32-byte hash. That prefix is the DigestInfo encoding that [PKCS #1 v1.5 signatures](https://www.rfc-editor.org/rfc/rfc8017#section-9.2) wrap around a hash to name the algorithm, so a client whose signing library already produces it can send it as is. The edge checks that the prefix is exactly the SHA-256 one, strips it, and from there on everything works with the 32-byte digest.
+When the bank creates a verification, it sends us the thing it wants signed, and it can do that in two ways. It can send the data itself, up to 4 MB, and our REST edge hashes it. Or it can hash the data on its own side and send us only the digest.
 
-Either way, the platform stores the digest alongside the request, and that's the version it trusts from then on.
+A digest can arrive in two shapes. One is the bare 32 bytes. The other is 51 bytes, which is the same 32 bytes with a fixed 19-byte prefix in front. That prefix is the DigestInfo encoding, which is how the [PKCS #1 v1.5 signature format](https://www.rfc-editor.org/rfc/rfc8017#section-9.2) labels a hash as SHA-256, and some signing libraries hand you the digest already wrapped that way. So the edge accepts both. It checks the prefix byte by byte, removes it, and after that everything deals with the plain 32 bytes.
 
-## How it reaches the card
+Whichever way it came in, we store the digest with the request, and that stored copy is the one the check uses later.
 
-When the mobile app loads the request, the digest comes with it, along with the company and reason the app shows the person. Once the person enters their PIN and taps the card, the app hands the digest and the PIN to the card, and the card signs the digest. The signing key lives on the card's chip and never leaves it, so what comes back is the card's certificate and a signature over that one digest.
+## From the phone to the card
+
+When the app opens the request, it receives the digest along with the company name and the reason that it shows on screen. After the person types the PIN and taps, the app passes the digest and the PIN to the card, and the card signs the digest. The signing key is inside the card's chip and can't be copied out of it, so the only things that come back are the card's certificate and the signature.
 
 ## What the provider checks
 
-Now the core has three things to send to the provider: the certificate, the signature, and the digest.
+Now the core asks the provider to verify, and it sends three things: the certificate, the signature and the digest.
 
-The detail I like most is where that digest comes from. The core uses the digest it stored with the request when the business created it, not one the app sends back. The app can only deliver a signature, and that signature has to match the digest the platform already holds.
+The digest it sends is the one it saved when the bank created the request. The app doesn't send one back; its request has fields for the certificate and the signature and nothing else. So the app can only bring a signature, and that signature has to fit a digest we already hold.
 
-So the provider checks two things in one call. The card is valid, and this card signed this request's digest. A signature made for some other request was made over some other digest, so it fails.
+That's why replaying an old signature gets you nowhere. It was made over a different digest, the provider checks it against this one, and it fails. The provider answers two questions in one call: is this card valid, and did it sign this request's digest?
 
-## Why a hash and not the document
+## What we never see
 
-This is where it connects back to the sealing post.
+There's a side effect of this that ties straight back to the sealing post. If the bank sends only the digest, the contract itself never reaches us. We can't store it or leak it, because we never had it. All we hold is 32 bytes, and you can't turn those back into a document. The most you can do with a digest is check a document you already have against it. It's the same idea as sealing, applied one step earlier: the platform handles what it needs for the check and nothing more.
 
-If the business sends only the digest, its document never reaches us. A contract, a consent form, a set of terms: the platform never sees any of it. All we hold is 32 bytes that identify it. A hash doesn't contain the document; the most anyone can do with it is check a document they already have against it.
+When the check is done, the digest goes back to the bank together with the result. The bank hashes its own copy of the data, compares, and knows exactly what this person signed.
 
-It's the same idea as sealing, applied one step earlier. The platform handles what it needs in order to do the check, and nothing more.
+## What people use it for
 
-## Closing the loop
+Since the business decides what gets signed, the same mechanism ends up doing a few different jobs. It can be a contract or an application form, where the card signs one exact version, or the text of some terms, so there's a record of exactly which wording the signature covers. And if the business only wants to know "is this person who they say they are, right now", it can send fresh random bytes, which makes the signature useless for anything else.
 
-When the check finishes, the digest goes back to the business along with the result. That gives the business a way to tie the answer to its own records: it hashes the data it asked to have signed, compares that with the digest it got back, and knows exactly which data this person signed.
+## Where it stops
 
-## Where this is useful
+This has a limit. The person is signing 32 bytes they can't read. They have no way to look at a hash and know what it stands for. What they go on is what the app shows them: this company, this reason. The digest guarantees that the signature belongs to one request. Whether the person understood the request depends on what the screens showed them.
 
-Because the business chooses what gets signed, the same mechanism covers a few different needs:
+## Keep your own copy of what was signed
 
-- **Signing a document.** The business hashes a contract or an application form, and the person's card signs that exact version.
-- **Recording consent.** The signed data can be the text of the terms, so the record shows exactly which wording the signature covers.
-- **A one-off check.** If all the business wants is proof of identity right now, it can send fresh random bytes, and the signature then can't be useful for any other request.
+If you're building a check on top of a signature, be clear about what the signature covers, and keep your own copy of that. The one bringing you the signature shouldn't also be the one telling you what was signed.
 
-## The part to be honest about
-
-There's one limit, and I'd rather name it than hide it. The person is signing a hash. You can't read 32 bytes of SHA-256 and know what they mean.
-
-So the person is trusting that the app shows them the right request before they enter their PIN: the right company, the right reason. The digest makes the signature cryptographically bound to one request. Whether the person understood that request is a question for the app's screens, not for the cryptography.
-
-## What I'd take with me
-
-When you build a check on top of a signature, decide what the signature is over, and store that yourself. Don't let the party carrying the signature also tell you what it signed.
-
-And if you can, work with the hash and leave the document with whoever owns it. The check gets just as strong, and you have less to protect.
+And where you can, work with the fingerprint and let the document stay with its owner. You lose nothing in the strength of the check, and you have one less sensitive thing sitting in your system.

@@ -10,6 +10,8 @@ Three months ago I wrote about a platform with [no gRPC anywhere](/blog/two-outb
 
 The system I worked on next went the other way. The mobile app speaks gRPC to the backend, and the backend speaks gRPC to itself. And yet it still keeps a REST API next to all that. Most of what I know about gRPC now comes from the line between those two.
 
+This post walks through that system. It covers what gRPC is next to a REST API, how one core serves both kinds of client, how errors and identity are handled at each edge, and two things gRPC left for us to do ourselves.
+
 The system verifies identity (KYC). A business asks for a one-time check, a person taps their government ID card on their phone, and the platform verifies the chip data with an external provider and reports the result back. The backend is Go on ECS Fargate, and the app is Flutter. I've changed the names in the code snippets, but the shapes are real.
 
 ## gRPC is HTTP too
@@ -18,7 +20,7 @@ The system verifies identity (KYC). A business asks for a one-time check, a pers
 
 Underneath, though, it's still HTTP. [The wire protocol is defined on top of HTTP/2](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md). Each call is a request to `/package.Service/Method` with `content-type: application/grpc`, and the result comes back in the HTTP trailers as `grpc-status`.
 
-Remember that when you read an access log. A call that failed with a gRPC error still shows up there as an HTTP `200`, because at the HTTP level the request went fine. The failure lives in the trailer.
+This matters when you read an access log. A call that failed with a gRPC error still shows up there as an HTTP `200`, because at the HTTP level the request went fine and the failure is in the trailer.
 
 REST and gRPC share the same transport, then, and differ in how much they leave you to decide:
 
@@ -33,7 +35,7 @@ REST and gRPC share the same transport, then, and differ in how much they leave 
 | Browser | native | needs gRPC-Web and a proxy in between |
 | Poking at it | `curl` | needs tooling |
 
-Look at the REST column for a second. A contract is optional, the error format is yours to design, and timeouts are whatever each client happens to do. For a public API I like that freedom. Inside one system, though, it costs you, because two teams will make those choices two different ways. gRPC makes them once, and then generates the code that holds both ends to them.
+In the REST column, a contract is optional, the error format is yours to design, and timeouts are whatever each client happens to do. For a public API I like that freedom. Inside one system, though, it costs you, because two teams will make those choices two different ways. gRPC makes them once, and then generates the code that holds both ends to them.
 
 ## About the speed
 
@@ -82,7 +84,7 @@ The core needs a `request_id`. The app sends `Empty`, and its contract has no fi
 
 The app received a token when the verification started, and that token is the only way to point at a request. You can't ask about somebody else's verification by editing an id, because the message has no place to put one.
 
-That's the rule I'd take anywhere: write the edge contract from what the caller is allowed to say, and let the edge fill in the rest of what the core needs.
+I'd write any edge contract this way: start from what the caller is allowed to say, and let the edge fill in the rest of what the core needs.
 
 ## Identity rides in metadata
 
@@ -108,11 +110,11 @@ The token check runs before validation, so a caller without a valid token gets `
 
 A gRPC call ends with one of [17 status codes](https://grpc.io/docs/guides/status-codes/). A code tells you only the class of failure. If you want to say more, you attach typed details to the status, which gRPC calls [the richer error model](https://grpc.io/docs/guides/error/).
 
-In this system, the core attaches a `google.rpc.ErrorInfo` with a machine-readable `reason` and a small metadata map. The app reads those to decide what to show the person, so it never has to match on the text of a message. One thing to check before you rely on this: not every gRPC library supports error details. The Go and Dart ones used here do.
+In this system, the core attaches a `google.rpc.ErrorInfo` with a machine-readable `reason` and a small metadata map. The app reads those to decide what to show the person, so it never has to match on the text of a message. Check your client library before you rely on this, because not every gRPC library supports error details. The Go and Dart ones used here do.
 
 Then each edge decides what's allowed to cross it.
 
-The gRPC edge strips. Engineers write internal error messages for other engineers and for logs, not for a phone screen, which is why the edge keeps the status code and drops the message and details of every error that comes from the core. The only exception is a short allowlist of reasons the app needs, so it can tell the person what to do next:
+The gRPC edge strips errors down. Engineers write internal error messages for other engineers and for logs, not for a phone screen, which is why the edge keeps the status code and drops the message and details of every error that comes from the core. The only exception is a short allowlist of reasons the app needs, so it can tell the person what to do next:
 
 ```go
 // simplified
@@ -168,7 +170,7 @@ And then there's anything a person has to poke at by hand. The team's test tools
 
 Two contracts also have a running cost. The edge copies fields from one message to the other by hand, 32 of them in one request here, with review and tests keeping the two sides in step.
 
-## What I'd keep
+## gRPC where you ship both ends, REST where you don't
 
 If I were building a system like this from scratch, I'd keep the split: gRPC where one organisation ships both ends, REST where someone else writes the client.
 
