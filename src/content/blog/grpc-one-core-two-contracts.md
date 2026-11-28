@@ -1,12 +1,12 @@
 ---
 title: "One gRPC core, two edges, two contracts"
-description: "A phone speaks gRPC to the backend, business clients speak REST, and both land on one gRPC core. What gRPC changes compared with a REST API, what it costs, and the settings and gaps to check before you rely on it."
+description: "A mobile app speaks gRPC to the backend, business clients speak REST, and both land on one gRPC core. What gRPC changes compared with a REST API, what it costs, and the settings and gaps to check before you rely on it."
 pubDate: "2026-11-28"
 heroImage: "/blog/hero-grpc.svg"
 heroImageAlt: "Diagram: a mobile app and a business API client reach one gRPC core through two edges, a gRPC edge and a REST edge, inside one task."
 ---
 
-Three months ago I wrote about a platform with [no gRPC anywhere](/blog/two-outboxes-one-pattern/), and I argued that one HTTP/JSON transport for everything was a strength. I still think it was. The system I work on now goes the other way: a phone speaks gRPC to the backend, and the backend speaks gRPC to itself. It also keeps a REST API, and most of what I know about gRPC now comes from the line between the two.
+Three months ago I wrote about a platform with [no gRPC anywhere](/blog/two-outboxes-one-pattern/), and I argued that one HTTP/JSON transport for everything was a strength. I still think it was. The system I work on now goes the other way: the mobile app speaks gRPC to the backend, and the backend speaks gRPC to itself. It also keeps a REST API, and most of what I know about gRPC now comes from the line between the two.
 
 The system verifies identity (KYC). A business asks for a one-time check, a person taps their government ID card on their phone, and the platform verifies the chip data with an external provider and reports the result. The backend is Go on ECS Fargate and the app is Flutter. I have changed the names in the snippets and kept the shapes.
 
@@ -33,7 +33,7 @@ Look down the REST column and count the cells that amount to "you decide". For a
 
 You have probably heard that gRPC is fast. It is, with limits. Protocol Buffers writes a [field number on the wire](https://protobuf.dev/programming-guides/encoding/) where JSON writes the field name, and it encodes values in binary, so messages come out smaller and the generated code parses a layout it already knows. [HTTP/2 multiplexes](https://www.rfc-editor.org/rfc/rfc9113) many calls over one connection and compresses the headers, so a chatty client stops paying for a connection per request.
 
-I have no benchmark from this system, so I won't give you a number. A verification here is three or four unary calls from a phone, and at that volume I'd choose gRPC for its contract and count any latency gain as a bonus. You can serve a REST API over HTTP/2 as well, so the connection benefit belongs to HTTP/2 and gRPC only inherits it.
+I have no benchmark from this system, so I won't give you a number. A verification here is three or four unary calls from the mobile app, and at that volume I'd choose gRPC for its contract and count any latency gain as a bonus. You can serve a REST API over HTTP/2 as well, so the connection benefit belongs to HTTP/2 and gRPC only inherits it.
 
 ## One core, two edges
 
@@ -104,9 +104,9 @@ The REST edge translates the core's gRPC code into the HTTP status with the same
 
 The same rule holds one level down, between the core and the provider. If the provider returns a result code the core doesn't recognise, the core treats it as a provider failure and does not reject the document. "We could not check" and "your document is invalid" are different answers to give a person, and a code plus a reason keeps them apart.
 
-## Through the load balancer to a phone
+## Through the load balancer to the mobile app
 
-A phone can't reach a container, so a load balancer sits in between, and one that talks HTTP/1.1 to its targets breaks gRPC. On an AWS Application Load Balancer these are the settings that matter:
+The containers run in private subnets, so the mobile app never connects to one. Its connection ends at a public AWS Application Load Balancer, which terminates TLS on an HTTPS listener, picks a target group from the request path, and opens a second connection to the task's IP on the gRPC port. That second connection is where gRPC tends to fail. The protocol is defined over HTTP/2 and returns the call's status in trailers, and an Application Load Balancer speaks HTTP/1.1 to its targets unless you tell it otherwise. These are the settings that tell it:
 
 ```yaml
 target_group:
