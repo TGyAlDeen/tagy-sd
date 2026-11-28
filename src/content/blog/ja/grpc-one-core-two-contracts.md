@@ -1,5 +1,5 @@
 ---
-title: "1つのgRPCコア、2つのエッジ、2つの契約"
+title: "アプリにはgRPC、パートナーにはREST、その後ろに1つのコア"
 description: "モバイルアプリはバックエンドとgRPCで話し、事業者クライアントはRESTで話し、どちらも1つのgRPCコアに行き着きます。gRPCがREST APIと比べて何を変えるのか、何がコストになるのか、頼る前に確かめておきたい設定と抜け穴をまとめました。"
 pubDate: "2026-11-28"
 heroImage: "/blog/hero-grpc.svg"
