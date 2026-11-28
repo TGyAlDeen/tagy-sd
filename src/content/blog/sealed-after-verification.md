@@ -55,15 +55,7 @@ That public key is 32 bytes, base64-encoded, and the REST edge rejects anything 
 
 The platform, on the other hand, has no key pair of its own for this data. There's no private key on our side at all, so there's nothing for us to rotate, nothing for us to leak, and nothing for anyone to ask us for.
 
-## What the card signs
-
-There's one more input I skipped, and it's the one that ties the whole check to a single request: the digest.
-
-When the business creates a verification, it also sends us the data it wants the person to sign. It can send the raw bytes, up to 4 MB, and the REST edge hashes them with SHA-256. Or it can hash the data itself and send only the 32-byte digest. Either way, what the platform keeps is the digest.
-
-The mobile app picks up that digest when it loads the request, and hands it to the card together with the person's signing PIN. The card signs it, and the signing key stays on the card's chip the whole time. So what comes back to us is the card's certificate and a signature over that one digest. When the core asks the provider to check the card, it sends the certificate, the signature and the digest together. So the provider checks two things: that the card is valid, and that this card signed this request's data.
-
-That fits the rest of the design. If the client sends only the digest, its document never reaches us at all; all we ever hold is a hash of it. And the digest goes back to the client with the result, so it can match the answer to the data it asked to have signed.
+That first call carries one more thing: the data the business wants the person to sign, or just a hash of it. That's what ties the check to one specific request, and it needs more room than I can give it here, so it has [its own post](/blog/binding-to-one-request/).
 
 ## Sealing it, one field at a time
 
