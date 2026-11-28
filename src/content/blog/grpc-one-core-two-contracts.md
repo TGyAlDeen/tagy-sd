@@ -6,7 +6,7 @@ heroImage: "/blog/hero-grpc.svg"
 heroImageAlt: "Diagram: a mobile app and a business API client reach one gRPC core through two edges, a gRPC edge and a REST edge, inside one task."
 ---
 
-Three months ago I wrote about a platform with [no gRPC anywhere](/blog/two-outboxes-one-pattern/), and I argued that one HTTP/JSON transport for everything was a strength. I still think it was. The system I work on now goes the other way: a phone speaks gRPC to the backend, and the backend speaks gRPC to itself. It also keeps a REST API, and I learned more about gRPC from the line between the two than from either side of it.
+Three months ago I wrote about a platform with [no gRPC anywhere](/blog/two-outboxes-one-pattern/), and I argued that one HTTP/JSON transport for everything was a strength. I still think it was. The system I work on now goes the other way: a phone speaks gRPC to the backend, and the backend speaks gRPC to itself. It also keeps a REST API, and most of what I know about gRPC now comes from the line between the two.
 
 The system verifies identity (KYC). A business asks for a one-time check, a person taps their government ID card on their phone, and the platform verifies the chip data with an external provider and reports the result. The backend is Go on ECS Fargate and the app is Flutter. I have changed the names in the snippets and kept the shapes.
 
@@ -66,7 +66,7 @@ service VerificationService {
 }
 ```
 
-I would build an edge this way again: start from what the caller is allowed to say, and let the edge supply the rest of what the core needs. Here the app sends `Empty`, and its contract has no field in which to say which request it means. The app received a token when the verification started, and that token is the only way to point at a request. You can't ask about somebody else's verification by editing an id, because the message has nowhere to put one.
+I would build an edge this way again: start from what the caller is allowed to say, and let the edge supply the rest of what the core needs. Here the app sends `Empty`, and its contract has no field in which to say which request it means. The app received a token when the verification started, and that token is the only way to point at a request, so you can't ask about somebody else's verification by editing an id when the message has no place to put one.
 
 ## Identity rides in metadata
 
@@ -120,7 +120,7 @@ listener_rule:
 
 Set the target group's [protocol version](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html) to `GRPC` and use an HTTPS listener. Point the health check at [the standard gRPC health service](https://github.com/grpc/grpc/blob/master/doc/health-checking.md) and accept status `0`. If you [leave the defaults](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html), the load balancer calls a path your server doesn't implement and counts status `12` (`UNIMPLEMENTED`) as healthy, which tells you only that something answered.
 
-Routing goes by request path, and a gRPC path begins with the proto package name, so the package name doubles as a routing key. I have renamed a proto package on this system. The matching load balancer rule was a separate change in the infrastructure repository, and nothing in the code diff points to it.
+Routing goes by request path, and a gRPC path begins with the proto package name, so the package name doubles as a routing key. I have renamed a proto package on this system, and the load balancer rule for the new name was a separate change in the infrastructure repository that the code diff gives no hint of.
 
 ## Two things gRPC leaves to you
 
@@ -128,7 +128,7 @@ Validation comes first. A constraint such as `min_len = 1` in a `.proto` file is
 
 Decide what each layer checks while you are there. On this system the edge checks presence. The module that knows the document format checks size and encoding, next to the code that uses the bytes.
 
-Deadlines are the other one. [By default](https://grpc.io/docs/guides/deadlines/) a gRPC client waits as long as the server takes. The caller sets the deadline, per call. In Go, the deadline and cancellation carry over when a handler passes its context to the next call, and both edges here do that when they call the core. None of it helps unless the first caller sets one, and the first caller is the client.
+Deadlines are the other one. [By default](https://grpc.io/docs/guides/deadlines/) a gRPC client waits as long as the server takes. The caller sets the deadline, per call. In Go, the deadline and cancellation carry over when a handler passes its context to the next call, and both edges here do that when they call the core. All of that depends on the first caller, the client, setting a deadline to begin with.
 
 ## Why FinTech and GovTech teams pick it
 
@@ -146,4 +146,4 @@ Two contracts cost something as well. The edge copies fields from one message to
 
 ## What I'd keep
 
-If I were building a system like this from scratch, I would keep the split: gRPC where one organisation ships both ends, REST where someone else writes the client. Each edge gets its own contract, with identity in metadata, checked before validation. Status codes and reasons count as API; messages stop at the edge. Until a test or a grep shows otherwise, I assume nothing is validated and nothing has a deadline.
+If I were building a system like this from scratch, I would keep the split: gRPC where one organisation ships both ends, REST where someone else writes the client. Each edge gets its own contract, with identity in metadata, checked before validation. I treat status codes and reasons as part of the API, and internal messages stop at the edge. Until a test or a grep shows otherwise, I assume nothing is validated and nothing has a deadline.
