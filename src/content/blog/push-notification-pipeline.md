@@ -1,41 +1,48 @@
 ---
 title: "The push pipeline that didn't get blocked"
-description: "Notification campaigns as scheduled batch jobs: eligibility and dedup pushed into the audience query, a send log that doubles as the resume checkpoint, throttling against platform quotas — and the two gates I'd add today."
+description: "Notification campaigns as scheduled batch jobs: eligibility and dedup pushed into the audience query, a send log that doubles as the resume checkpoint, throttling against platform quotas, and the two gates I'd add today."
 pubDate: "2026-08-28"
 heroImage: "/blog/hero-push.svg"
 ---
 
-The scariest failure mode of a notification system isn't an outage. An outage you notice, fix, and apologize for. What kept me careful was the quiet failure: send a little too much, a little too often, and users don't file a complaint — they tap "block," and the entire channel to that person closes permanently. On a chat-platform product where messaging *was* the product surface, the push pipeline was effectively holding the company's only key to every customer relationship. We built it like that key could not be re-cut — and, as you'll see at the end, left two locks unbuilt that I'd add today.
+This post is about the push notification pipeline of a product that lived inside a chat platform. I'll describe how the campaigns ran, the four checks that kept us from over-messaging people, and two protections the pipeline didn't have that I would build today.
 
-## The architecture: campaigns are scheduled batch jobs
+The risk with a system like this is a quiet one. An outage gets noticed, fixed and apologized for. Sending a little too much, a little too often, produces no complaint at all: the user taps "block", and the channel to that person is closed for good. On this product, messaging was the product surface, so the push pipeline was the only route we had to every customer. We built it with that in mind.
 
-All outbound campaigns ran as **scheduled batch jobs on ECS**, each on its own cadence: tour reminders every half hour, a satisfaction-survey push daily in the evening, new-listing recommendation pushes weekly, a second recommendation flavor twice a week, with a nightly master-data-and-scoring pass feeding them. Ad-hoc sends from application code weren't a thing — product code raised state; the jobs decided who hears about it.
+## Campaigns as scheduled batch jobs
 
-Two pieces were structural rather than per-campaign:
+Every outbound campaign ran as a scheduled batch job on ECS, each with its own cadence. Tour reminders went out every half hour. A satisfaction-survey push ran daily in the evening. New-listing recommendation pushes ran weekly, and a second kind of recommendation push ran twice a week. A nightly master-data and scoring pass fed all of them. Application code never sent a message directly. Product code raised state, and the jobs decided who would hear about it.
 
-- **One send gateway.** Every push, from every job, went through the same send function — which also carried an environment-level allowlist gate, so non-production environments physically couldn't message real users. Safety rules you route around aren't rules; the single door made them structural.
-- **The database as both audience and ledger.** Each campaign's targets came from a SQL query, and each send was recorded in a notification/status table. That one design choice quietly powers most of what follows.
+Two parts of the design applied to every campaign.
 
-## The gates that did the work
+The first was a single send gateway. Every push from every job went through the same send function. That function also carried an environment-level allowlist, so non-production environments were unable to message real users. With only one way to send, nobody could skip the safety rules.
 
-1. **Eligibility, evaluated at send time.** The audience query ran when the job ran — opt-outs, completed reservations, stale profiles all fell out naturally. Criteria evaluated at enqueue time go stale; evaluating at the gate means never messaging someone about a thing that's no longer true.
-2. **Dedup, pushed into the audience query.** "Already sent" wasn't an application-level check — it was a `NOT EXISTS` clause against the prior-sends table, so a user who'd already received this campaign never entered the batch at all. Cheapest possible rejection: the duplicate is filtered before a single row of work is done.
-3. **The send log as resume checkpoint.** Jobs recorded per-notification status and only ever selected not-yet-done rows. A campaign that died mid-run could be re-run without re-sending to the first half of the audience — restart-safety as a property of the query, not a recovery procedure. Batch jobs fail; pipelines that assume otherwise page you at the worst hour.
-4. **Throttle against the platform's quota, with headroom.** The heavy campaign ran on a bounded worker pool and deliberately paused after every thousand pushes, staying well inside the messaging platform's documented rate limit instead of slamming it and eating errors mid-batch.
+The second was using the database as both the audience and the ledger. Each campaign's targets came from a SQL query, and each send was recorded in a notification status table. Most of what follows depends on that choice.
 
-Templates got the same discipline as everywhere else on this platform: composed server-side, versioned like code — a campaign message with a broken deep link cannot be patched, only regretted.
+## The four checks
 
-## The two gates I'd add today
+Eligibility was evaluated at send time. The audience query ran when the job ran, so opt-outs, completed reservations and stale profiles dropped out by themselves. If you evaluate criteria when you enqueue, they go stale. Evaluating at the moment of sending means you don't message someone about a thing that has stopped being true.
 
-Honesty section. Two protections this pipeline *didn't* have, and the design lesson in each:
+Dedup lived in the audience query. "Already sent" was a `NOT EXISTS` clause against the table of prior sends, so a user who had already received a campaign never entered the batch. The duplicate was filtered out before any work was done on it.
 
-- **A per-user frequency cap across all campaigns.** Each job had its own sensible windows and exclusions, but nothing represented the user's *total* inbox: four individually-reasonable campaigns can still sum to an unreasonable week. The cap belongs above every campaign, in the shared gateway, precisely because no single campaign owner is positioned to enforce it.
-- **A per-campaign kill switch.** The environment allowlist could stop *everything*, but there was no brake for *one* misbehaving campaign while transactional messages kept flowing. Granular brakes get used; global brakes get debated while the damage continues. It's a small feature with an outsized incident-response payoff, and the shared send gateway is exactly where it slots in.
+The send log doubled as the resume checkpoint. Jobs recorded a status for each notification and only ever selected rows that weren't done yet. A campaign that died halfway could be run again without sending a second time to the first half of the audience. Batch jobs do fail, and here restarting safely came from the query, with no separate recovery procedure.
 
-Neither gap ever burned us — cadences were conservative and audiences well-cut — but both are the kind of control you want *before* the incident that proves you needed it.
+The heavy campaign was throttled against the platform's quota, with headroom. It ran on a bounded worker pool and paused on purpose after every thousand pushes, which kept it well inside the messaging platform's documented rate limit. Hitting the limit would have meant errors in the middle of a batch.
 
-## The mental model
+Templates were handled the way they were everywhere else on this platform: composed on the server and versioned like code. A campaign message that has gone out with a broken deep link can't be patched afterwards.
 
-The durable lesson: **treat the messaging channel as a budget denominated in user patience, spent through platform quotas.** Quotas are the platform telling you the hard ceiling; the block button is users telling you the real one, and it's lower. Every gate above — and both missing ones — exists to keep spending under the second ceiling, not the first.
+## Two gates I'd add today
 
-If you're building one of these: centralize sending so rules are structural, make the send log the backbone (dedup, resume, and accounting want to be the same table), evaluate eligibility late, push exclusions into the audience query — and build the cross-campaign cap and the kill switch on day one, while they're cheap. The pipeline's job isn't to deliver as many messages as possible — it's to still be welcome next month.
+The pipeline lacked two protections.
+
+One is a frequency cap per user across all campaigns. Each job had sensible windows and exclusions of its own, but nothing represented a user's whole inbox. Four campaigns that are each reasonable can still add up to an unreasonable week. That cap belongs above every campaign, in the shared gateway, because no single campaign's owner is in a position to enforce it.
+
+The other is a kill switch per campaign. The environment allowlist could stop everything, but there was no way to stop one misbehaving campaign while transactional messages kept flowing. A brake that stops one campaign gets pulled during an incident, where a brake that stops everything gets debated while the damage continues. It's a small feature that pays off heavily in incident response, and the shared gateway is the natural place for it.
+
+Neither gap ever hurt us, because the cadences were conservative and the audiences were cut carefully. Both are still controls you want in place before the incident that shows you needed them.
+
+## Two ceilings
+
+A messaging platform gives you a quota, and that's the hard ceiling. Your users have a lower one, and they enforce it with the block button. Every check above, and both of the missing ones, is there to keep sending under the users' ceiling.
+
+If you're building a pipeline like this, centralize sending so the rules can't be bypassed. Make the send log the backbone, since dedup, resume and accounting all want to be the same table. Evaluate eligibility late, and push exclusions into the audience query. Build the cross-campaign cap and the kill switch on the first day, while they're cheap.
