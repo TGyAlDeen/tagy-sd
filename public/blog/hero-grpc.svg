@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 510" font-family="ui-monospace,Menlo,monospace">
+  <style>
+    .box{fill:#12131b;stroke:#23252f;stroke-width:1.5}
+    .task{fill:none;stroke:#30333f;stroke-width:1.2;stroke-dasharray:6 6}
+    .lbl{fill:#e5e7eb;font-size:15px;font-weight:600}
+    .sub{fill:#71717a;font-size:12.5px}
+    .cap{fill:#71717a;font-size:13px}
+    .line{stroke:#30333f;stroke-width:1.5;fill:none}
+    .dot{fill:#38bdf8;opacity:0}
+    .dot2{fill:#818cf8;opacity:0}
+    .red{fill:#f87171;opacity:0}
+    @keyframes app{
+      0%,2%{transform:translate(190px,150px);opacity:0}4%{opacity:1}
+      12%{transform:translate(250px,150px)}20%{transform:translate(370px,150px)}
+      28%{transform:translate(460px,150px)}36%{transform:translate(660px,150px)}
+      46%{transform:translate(770px,236px);opacity:1}48%,100%{opacity:0}}
+    @keyframes edge{0%,26%{stroke:#23252f}30%,38%{stroke:#34d399}44%,80%{stroke:#23252f}83%,93%{stroke:#f87171}98%,100%{stroke:#23252f}}
+    @keyframes rest{
+      0%,18%{transform:translate(190px,370px);opacity:0}20%{opacity:1}
+      28%{transform:translate(250px,370px)}36%{transform:translate(370px,370px)}
+      44%{transform:translate(460px,370px)}52%{transform:translate(660px,370px)}
+      62%{transform:translate(770px,284px);opacity:1}64%,100%{opacity:0}}
+    @keyframes core{0%,44%{stroke:#23252f}48%,66%{stroke:#38bdf8}72%,100%{stroke:#23252f}}
+    @keyframes err{
+      0%,70%{transform:translate(770px,236px);opacity:0}72%{opacity:1}
+      82%{transform:translate(660px,150px);opacity:1}84%,100%{opacity:0}}
+    @keyframes note{0%,82%{opacity:0}85%,95%{opacity:1}100%{opacity:0}}
+    .aapp{animation:app 12s linear infinite}
+    .arest{animation:rest 12s linear infinite}
+    .aerr{animation:err 12s linear infinite}
+    .aedge{animation:edge 12s linear infinite}
+    .acore{animation:core 12s linear infinite}
+    .anote{animation:note 12s linear infinite}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}.dot,.dot2,.red{opacity:0}.anote{opacity:1}}
+  </style>
+  <rect width="1020" height="510" fill="#0f1017"/>
+
+  <text class="sub" x="40" y="48" fill="#a1a1aa">two callers · two contracts · one gRPC core</text>
+
+  <!-- callers -->
+  <rect class="box" x="40" y="110" width="150" height="80" rx="12"/>
+  <text class="lbl" x="115" y="145" text-anchor="middle">mobile app</text>
+  <text class="sub" x="115" y="167" text-anchor="middle">generated stub</text>
+
+  <rect class="box" x="40" y="330" width="150" height="80" rx="12"/>
+  <text class="lbl" x="115" y="365" text-anchor="middle">business API</text>
+  <text class="sub" x="115" y="387" text-anchor="middle">client · OAuth2</text>
+
+  <!-- load balancers -->
+  <line class="line" x1="190" y1="150" x2="250" y2="150"/>
+  <rect class="box" x="250" y="120" width="120" height="60" rx="10"/>
+  <text class="lbl" x="310" y="146" text-anchor="middle">LB</text>
+  <text class="sub" x="310" y="165" text-anchor="middle">gRPC · TLS</text>
+  <text class="sub" x="198" y="138" fill="#38bdf8">gRPC</text>
+
+  <line class="line" x1="190" y1="370" x2="250" y2="370"/>
+  <rect class="box" x="250" y="340" width="120" height="60" rx="10"/>
+  <text class="lbl" x="310" y="366" text-anchor="middle">LB</text>
+  <text class="sub" x="310" y="385" text-anchor="middle">HTTPS</text>
+  <text class="sub" x="198" y="358" fill="#818cf8">REST</text>
+
+  <!-- task boundary -->
+  <rect class="task" x="420" y="72" width="560" height="378" rx="14"/>
+  <text class="sub" x="440" y="96">one task · three containers</text>
+
+  <!-- gRPC edge -->
+  <line class="line" x1="370" y1="150" x2="460" y2="150"/>
+  <rect class="box aedge" x="460" y="110" width="200" height="80" rx="12"/>
+  <text class="lbl" x="560" y="142" text-anchor="middle">gRPC edge</text>
+  <text class="sub" x="560" y="163" text-anchor="middle">4 RPCs · token → id</text>
+
+  <!-- REST edge -->
+  <line class="line" x1="370" y1="370" x2="460" y2="370"/>
+  <rect class="box" x="460" y="330" width="200" height="80" rx="12"/>
+  <text class="lbl" x="560" y="362" text-anchor="middle">REST edge</text>
+  <text class="sub" x="560" y="383" text-anchor="middle">code → HTTP status</text>
+
+  <!-- core -->
+  <line class="line" x1="660" y1="150" x2="770" y2="236" stroke-dasharray="4 5"/>
+  <line class="line" x1="660" y1="370" x2="770" y2="284" stroke-dasharray="4 5"/>
+  <rect class="box acore" x="770" y="205" width="180" height="110" rx="12"/>
+  <text class="lbl" x="860" y="250" text-anchor="middle">core</text>
+  <text class="sub" x="860" y="272" text-anchor="middle">9 RPCs · state</text>
+  <text class="sub" x="860" y="290" text-anchor="middle">crypto · provider</text>
+  <text class="sub" x="672" y="266" fill="#a1a1aa">gRPC</text>
+
+  <text class="anote" x="460" y="222" fill="#f87171" font-size="13" font-weight="600" opacity="0">message stripped · code kept</text>
+
+  <circle class="dot aapp" r="5.5"/>
+  <circle class="dot2 arest" r="5.5"/>
+  <circle class="red aerr" r="5.5"/>
+
+  <text class="cap" x="40" y="492">the app never sends a request id: the token in metadata carries it · errors lose their message at the edge</text>
+</svg>
