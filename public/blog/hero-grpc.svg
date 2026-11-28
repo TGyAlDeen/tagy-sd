@@ -90,5 +90,5 @@
   <circle class="dot2 arest" r="5.5"/>
   <circle class="red aerr" r="5.5"/>
 
-  <text class="cap" x="40" y="492">the app never sends a request id — the token in metadata carries it · errors lose their message at the edge</text>
+  <text class="cap" x="40" y="492">the app never sends a request id: the token in metadata carries it · errors lose their message at the edge</text>
 </svg>

@@ -1,20 +1,20 @@
 ---
-title: "gRPC in practice: one core, two contracts"
-description: "What gRPC changes compared with a REST API, where it earns its place, and how one identity-verification system uses it end to end: a mobile app, a load balancer, two edges and a single gRPC core."
+title: "One gRPC core, two edges, two contracts"
+description: "A phone speaks gRPC to the backend, business clients speak REST, and both land on one gRPC core. What gRPC changes compared with a REST API, what it costs, and the settings and gaps to check before you rely on it."
 pubDate: "2026-11-28"
 heroImage: "/blog/hero-grpc.svg"
 heroImageAlt: "Diagram: a mobile app and a business API client reach one gRPC core through two edges, a gRPC edge and a REST edge, inside one task."
 ---
 
-The message I find most instructive in the system I work on has no fields. To show a person what they are about to consent to, the mobile app calls `GetRequestData` and sends `google.protobuf.Empty`. The app is never allowed to say which request it means. That empty message explains most of why this system speaks gRPC. It also frames a broader question: **what does gRPC actually change compared with a REST API, and when is that change worth paying for?**
+Three months ago I wrote about a platform with [no gRPC anywhere](/blog/two-outboxes-one-pattern/), and I argued that one HTTP/JSON transport for everything was a strength. I still think it was. The system I work on now goes the other way: a phone speaks gRPC to the backend, and the backend speaks gRPC to itself. It also keeps a REST API, and I learned more about gRPC from the line between the two than from either side of it.
 
-The system is an identity-verification (KYC) platform. A business asks for a one-time check, a person taps their government ID card on their phone, and the platform verifies the chip data with an external provider and reports the result. It is Go services on ECS Fargate with a Flutter app in front. I have changed the names in the snippets below; the shapes are real.
+The system verifies identity (KYC). A business asks for a one-time check, a person taps their government ID card on their phone, and the platform verifies the chip data with an external provider and reports the result. The backend is Go on ECS Fargate and the app is Flutter. I have changed the names in the snippets and kept the shapes.
 
-## Same HTTP, different promises
+## gRPC is HTTP too
 
-**gRPC** is a remote procedure call framework: you describe services and messages in a `.proto` file, and generated code on both ends turns a network call into a typed function call. It is not an alternative to HTTP. [Its wire protocol is defined on top of HTTP/2](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md): every call is a request to `/package.Service/Method` with `content-type: application/grpc`, and the outcome of the call travels in HTTP trailers as `grpc-status`. One consequence is worth knowing before you read an access log: an RPC that fails with a gRPC status is still an HTTP `200`.
+**gRPC** is a remote procedure call framework. You describe services and messages in a `.proto` file, generate code for both ends, and a network call starts to look like a typed function call. Underneath, it is HTTP. [The wire protocol is defined on top of HTTP/2](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md): each call is a request to `/package.Service/Method` with `content-type: application/grpc`, and the result comes back in HTTP trailers as `grpc-status`. Keep that in mind when you read an access log, because an RPC that failed with a gRPC status still shows up there as an HTTP `200`.
 
-The comparison with REST is about what each style promises on top of that transport.
+REST and gRPC share the transport and differ in how much they leave you to decide.
 
 | | REST + JSON | gRPC |
 |---|---|---|
@@ -27,33 +27,25 @@ The comparison with REST is about what each style promises on top of that transp
 | Browser | native | needs gRPC-Web and a proxy in between |
 | Poking at it | `curl` | needs tooling |
 
-Read the REST column again and notice how much of it is "you decide". That is REST's strength for a public API and its cost inside a system: teams decide differently. gRPC decides for you, and generates the code that holds both sides to the decision.
+Look down the REST column and count the cells that amount to "you decide". For a public API I like that freedom. Inside one system it costs you, because two teams will decide two ways. gRPC makes those decisions once and generates the code that holds both ends to them.
 
-## Where the speed comes from
+## About the speed
 
-The speed claims made for gRPC rest on three mechanisms, and it helps to know them, because each has a limit.
+You have probably heard that gRPC is fast. It is, with limits. Protocol Buffers writes a [field number on the wire](https://protobuf.dev/programming-guides/encoding/) where JSON writes the field name, and it encodes values in binary, so messages come out smaller and the generated code parses a layout it already knows. [HTTP/2 multiplexes](https://www.rfc-editor.org/rfc/rfc9113) many calls over one connection and compresses the headers, so a chatty client stops paying for a connection per request.
 
-- **Smaller messages.** Protocol Buffers puts a [field *number* on the wire](https://protobuf.dev/programming-guides/encoding/), not a field name, and encodes values in binary. There is no `"expiration_date":` repeated in every message.
-- **Cheaper parsing.** The generated code reads a known layout. A JSON parser has to discover the structure from text.
-- **One connection.** [HTTP/2 multiplexes](https://www.rfc-editor.org/rfc/rfc9113) many calls as streams on a single connection and compresses headers. A chatty client stops paying for a connection per request.
+I have no benchmark from this system, so I won't give you a number. A verification here is three or four unary calls from a phone, and at that volume I'd choose gRPC for its contract and count any latency gain as a bonus. You can serve a REST API over HTTP/2 as well, so the connection benefit belongs to HTTP/2 and gRPC only inherits it.
 
-The limits: a REST API can be served over HTTP/2 as well, so the third point is not exclusive to gRPC. And I have no benchmark from this system to offer, so I won't quote a number. A verification here is three or four unary calls from a phone. As I see it, gRPC earns its place here through the contract, and latency has little to do with it.
+## One core, two edges
 
-## The shape: one core, two edges
+Each verification service here is three containers in one task. One container is a gRPC server for the mobile app. Another is a REST server for business clients, described with OpenAPI and protected with OAuth2. Behind both sits the core, which owns the state, the cryptography and the call to the external provider.
 
-Every verification service in the system follows the same template: three containers in one task.
+Both edges are gRPC clients of the core. The REST edge takes JSON in, makes a gRPC call to the core and sends JSON back. The hop from edge to core stays inside the task, so it runs without TLS.
 
-- A **gRPC edge** for the mobile app.
-- A **REST edge** for business clients, described with OpenAPI and protected with OAuth2.
-- A **core** that owns the state, the cryptography and the call to the external provider.
+The split lines up with who sits on the other end. The same organisation ships the app and the backend, so it can hold the app to a generated contract. Business clients are engineers at other companies with their own stacks, so they get an OpenAPI document and a `curl` example.
 
-Both edges are gRPC clients of the core. The REST edge translates: JSON in, a gRPC call to the core, JSON out. The edge-to-core hop uses no TLS because it stays inside the task.
+## Two contracts
 
-The split follows who is on the other end. The same organisation ships the app and the backend, so the app can be held to a generated contract. Business clients are other companies' engineers with their own stacks, and for them an OpenAPI document and a `curl` example are the right interface.
-
-## Two contracts, on purpose
-
-The core speaks one `.proto`. The app speaks a different one. Here is the core's side of the call from the opening paragraph:
+The core and the app do not share a `.proto`. Take one call, the one the app makes to show a person what they are about to consent to. On the core's side the request looks like this:
 
 ```proto
 // core contract: nine RPCs, used only by the two edges
@@ -62,7 +54,7 @@ message GetRequestDataRequest {
 }
 ```
 
-And here is the whole app-facing service:
+Here is the whole service on the app's side:
 
 ```proto
 // app contract: four RPCs, three of them take no input
@@ -74,15 +66,13 @@ service VerificationService {
 }
 ```
 
-The core needs a `request_id`. The app contract has no field for one. The app holds a token it received when the verification started, and that token is the only way to name a request. A caller cannot ask about somebody else's verification by editing an id, because the message gives it nowhere to put an id.
+I would build an edge this way again: start from what the caller is allowed to say, and let the edge supply the rest of what the core needs. Here the app sends `Empty`, and its contract has no field in which to say which request it means. The app received a token when the verification started, and that token is the only way to point at a request. You can't ask about somebody else's verification by editing an id, because the message has nowhere to put one.
 
-**Write the edge contract from what the caller is allowed to say, not from what the core needs to hear.** The difference between the two is the edge's job.
+## Identity rides in metadata
 
-## Metadata is where identity lives
+[gRPC metadata](https://grpc.io/docs/guides/metadata/) is key-value pairs sent as HTTP/2 headers next to the message. The app puts its token there under one key. On the server a unary interceptor validates the token and puts the request id into the call's context, and the handler reads it from there. The token is [PASETO `v4.local`](https://github.com/paseto-standard/paseto-spec/blob/master/docs/01-Protocol-Versions/Version4.md), encrypted and authenticated, so the app can neither read nor change the id inside it.
 
-[gRPC metadata](https://grpc.io/docs/guides/metadata/) is a set of key-value pairs sent as HTTP/2 headers alongside the message. The app sends its token there, under a single metadata key. On the server, a unary interceptor validates the token and puts the request id into the call's context, and the handler reads it from the context. The token is [PASETO `v4.local`](https://github.com/paseto-standard/paseto-spec/blob/master/docs/01-Protocol-Versions/Version4.md), which is encrypted and authenticated, so the app cannot read or alter the id it carries.
-
-Interceptors are gRPC's middleware, and the chain is short enough to read as a policy:
+Interceptors are gRPC's middleware. This chain is short enough to read top to bottom:
 
 ```go
 grpc.ChainUnaryInterceptor(
@@ -94,15 +84,13 @@ grpc.ChainUnaryInterceptor(
 )
 ```
 
-The order matters: the token check sits before validation, so a caller without a valid token gets `Unauthenticated` whatever it put in the body. The token interceptor also lets one method through untouched: the standard health check, which the load balancer calls without a token.
+The token check runs before validation, so a caller without a valid token gets `Unauthenticated` no matter what the body holds. One method skips the token check: the standard health check, because the load balancer calls it and has no token.
 
 ## Errors are part of the contract
 
-A gRPC call ends with one of [17 status codes](https://grpc.io/docs/guides/status-codes/). That is enough to say what *class* of failure happened, and not enough to say which one. The usual answer is [the richer error model](https://grpc.io/docs/guides/error/): attach typed details to the status. The core attaches a `google.rpc.ErrorInfo` carrying a machine-readable `reason` and a small metadata map, and the app reads those, not the text of a message, to decide what to show. Not every gRPC library supports error details, so check yours before you depend on them; the Go and Dart libraries used here do.
+A gRPC call ends with one of [17 status codes](https://grpc.io/docs/guides/status-codes/). A code identifies the class of failure and carries no more detail. To say more you attach typed details to the status, which gRPC calls [the richer error model](https://grpc.io/docs/guides/error/). The core attaches a `google.rpc.ErrorInfo` with a machine-readable `reason` and a small metadata map, and the app reads those to decide what to show, so the app does not have to match on message text. Check that your client library supports error details before you depend on them; the Go and Dart libraries here do.
 
-Then each edge decides what may cross it.
-
-**The gRPC edge strips.** Internal messages are written for engineers and logs. So the edge keeps the status code and drops the message and details of every error from the core, with one exception: an allowlist of reasons the app needs in order to tell the person what to do next.
+Each edge then decides what crosses it. The gRPC edge strips: engineers write internal messages for other engineers and for logs, so the edge keeps the status code and drops the message and details of every error from the core. The exception is a short allowlist of reasons the app needs so it can tell the person what to do next.
 
 ```go
 // simplified
@@ -112,16 +100,13 @@ if st.Code() == codes.Unauthenticated && allowedReason(st) {
 return status.Error(st.Code(), "") // code survives, message does not
 ```
 
-**The REST edge translates.** It maps the core's gRPC code to the HTTP status with the same meaning, using [the same table grpc-gateway uses](https://github.com/grpc-ecosystem/grpc-gateway/blob/main/runtime/errors.go) for most rows. Two decisions in it are worth copying:
+The REST edge translates the core's gRPC code into the HTTP status with the same meaning. Most rows match [the table grpc-gateway uses](https://github.com/grpc-ecosystem/grpc-gateway/blob/main/runtime/errors.go). I would copy two of its decisions. `FailedPrecondition` becomes `400`, because the similar-sounding `412 Precondition Failed` belongs to conditional request headers. And a core failure that maps to a 5xx reaches the client as a 5xx, never relabelled as a 4xx, while anything that maps below 500 becomes the handler's own domain error. Your error-rate alarms and your clients' retries then react to what happened.
 
-- `FailedPrecondition` becomes `400`, not the similar-sounding `412 Precondition Failed`, which HTTP reserves for conditional request headers.
-- If the core's failure maps to a 5xx, the client gets a 5xx. If it maps below 500, the handler uses its own domain error. The effect is that "the core is down" can never be reported as "your request was wrong", so error-rate alarms and client retries reflect what happened.
-
-The same care applies one level down. If the external provider returns a result code the core does not recognise, the core classifies it as a provider failure, never as a rejected document. In identity verification, "we could not check" and "your document is invalid" are different answers, and a status code plus a reason keeps them separate.
+The same rule holds one level down, between the core and the provider. If the provider returns a result code the core doesn't recognise, the core treats it as a provider failure and does not reject the document. "We could not check" and "your document is invalid" are different answers to give a person, and a code plus a reason keeps them apart.
 
 ## Through the load balancer to a phone
 
-A phone cannot reach a container directly, and a load balancer that speaks only HTTP/1.1 to its targets will break gRPC. On an AWS Application Load Balancer, three settings carry it:
+A phone can't reach a container, so a load balancer sits in between, and one that talks HTTP/1.1 to its targets breaks gRPC. On an AWS Application Load Balancer these are the settings that matter:
 
 ```yaml
 target_group:
@@ -133,41 +118,32 @@ listener_rule:
   path_patterns: ["/verification.*"]
 ```
 
-- The target group's [protocol version](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html) must be `GRPC`, and the listener must be HTTPS.
-- The health check calls [the standard gRPC health service](https://github.com/grpc/grpc/blob/master/doc/health-checking.md), and success is gRPC status `0`. [Left at its defaults](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html), the load balancer calls a path your server does not implement and treats status `12` (`UNIMPLEMENTED`) as healthy, which proves only that something answered.
-- Routing uses the request path, and a gRPC path starts with the proto package. That makes the package name a routing key: renaming a package is an infrastructure change as well as a code change.
+Set the target group's [protocol version](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html) to `GRPC` and use an HTTPS listener. Point the health check at [the standard gRPC health service](https://github.com/grpc/grpc/blob/master/doc/health-checking.md) and accept status `0`. If you [leave the defaults](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html), the load balancer calls a path your server doesn't implement and counts status `12` (`UNIMPLEMENTED`) as healthy, which tells you only that something answered.
 
-## Two things gRPC will not do for you
+Routing goes by request path, and a gRPC path begins with the proto package name, so the package name doubles as a routing key. I have renamed a proto package on this system. The matching load balancer rule was a separate change in the infrastructure repository, and nothing in the code diff points to it.
 
-**It will not run your validation rules.** Constraints such as `min_len = 1` in a `.proto` file are annotations. Something has to evaluate them. In Go, the standard generator does not produce a `Validate()` method. The older [`validator` interceptor](https://github.com/grpc-ecosystem/go-grpc-middleware/blob/main/interceptors/validator/validator.go) in go-grpc-middleware looks for that method on each message, and if the method is absent it lets the message through without an error. The rules are in the contract, the interceptor is in the chain, and nothing is checked. The fix is one line: use an interceptor backed by [protovalidate](https://github.com/bufbuild/protovalidate), which evaluates the annotations at runtime. The guard is one test: pass an empty message to the validator and require a violation.
+## Two things gRPC leaves to you
 
-It also helps to decide what belongs at each layer. Here the edge checks presence only. The module that knows the document format checks size and encoding, next to the code that uses the bytes.
+Validation comes first. A constraint such as `min_len = 1` in a `.proto` file is an annotation, and something has to evaluate it. Go's standard generator doesn't produce a `Validate()` method. The older [`validator` interceptor](https://github.com/grpc-ecosystem/go-grpc-middleware/blob/main/interceptors/validator/validator.go) in go-grpc-middleware looks for that method on each message and, finding none, passes the message through without an error. You end up with rules in the contract and an interceptor in the chain that checks nothing. Swap in an interceptor backed by [protovalidate](https://github.com/bufbuild/protovalidate), which evaluates the annotations at runtime, and add one test that hands the validator an empty message and expects a violation.
 
-**It will not set a deadline.** [By default](https://grpc.io/docs/guides/deadlines/) a gRPC client waits for as long as the server takes. The deadline is the caller's to set, on every call. In Go the deadline and cancellation then propagate when a handler passes its own context to the next call, which is what both edges here do when they call the core. That propagation is only useful if the first caller set a deadline at all, so look for it in the client first.
+Decide what each layer checks while you are there. On this system the edge checks presence. The module that knows the document format checks size and encoding, next to the code that uses the bytes.
 
-## Why regulated domains reach for it
+Deadlines are the other one. [By default](https://grpc.io/docs/guides/deadlines/) a gRPC client waits as long as the server takes. The caller sets the deadline, per call. In Go, the deadline and cancellation carry over when a handler passes its context to the next call, and both edges here do that when they call the core. None of it helps unless the first caller sets one, and the first caller is the client.
 
-[gRPC's own site](https://grpc.io/about/) lists Square, Netflix, Cockroach Labs, Cisco and Juniper Networks among its adopters, and it grew out of Google's internal RPC system. I can't speak for those teams. I can say which properties I see doing real work in a system where a wrong answer is expensive:
+## Why FinTech and GovTech teams pick it
 
-- **The contract is a reviewable artifact.** A change to what the app may send is a diff to one file, and tools such as buf can fail a build on a breaking change.
-- **Codes and reasons are enumerated.** "Retry", "tell the user" and "page someone" can each be tied to a specific one.
-- **Identity is separate from payload.** Credentials travel in metadata, and an interceptor checks them in one place, before any handler runs.
-- **Clients don't hand-write parsers.** The mobile app uses a generated stub. A field cannot be misspelled on one side only.
+[gRPC's own site](https://grpc.io/about/) names Square, Netflix, Cockroach Labs, Cisco and Juniper Networks as adopters, and gRPC grew out of Google's internal RPC system. I don't know why those teams chose it. I have watched it work in a system where a wrong answer is expensive.
 
-## Where I'd still choose REST
+A change to what the app may send is a diff to one file. A reviewer can read it, and a tool such as buf can fail the build if the change breaks compatibility. Failures arrive as enumerated codes and reasons, which lets you tie "retry", "tell the user" and "page someone" to specific values. Credentials travel apart from the payload and get checked by one interceptor before any handler runs. Nobody on the mobile side hand-writes a parser, so you won't find a field name misspelled on one side only.
 
-- **Partner-facing APIs.** This system keeps a REST edge for exactly this reason.
-- **Browsers.** [A browser cannot speak gRPC's HTTP/2 protocol directly](https://grpc.io/blog/state-of-grpc-web/); gRPC-Web needs a proxy.
-- **Anything people must poke by hand.** Test tools that speak JSON could not call the app-facing API, so the team maintains a small HTTP-to-gRPC proxy for testing. That is real work that `curl` would have made unnecessary.
+## Where I'd still pick REST
 
-I have also worked on a platform where every service-to-service call was HTTP/JSON, and [one transport for everything was a strength there](/blog/two-outboxes-one-pattern/).
+Partner-facing APIs are one case, and this system keeps its REST edge for them. Browsers are another: [a browser can't speak gRPC's HTTP/2 protocol directly](https://grpc.io/blog/state-of-grpc-web/), and gRPC-Web needs a proxy in front.
 
-Two contracts also have a running cost: the edge copies fields from one message to the other by hand. One request here has 32 of them, and keeping the two sides in step is left to review and tests.
+Then there is anything a person has to poke by hand. Our test tools speak JSON and couldn't call the app-facing API, so the team keeps a small HTTP-to-gRPC proxy for testing. I have added two services to it myself, and with a REST API `curl` would have done that job.
 
-## What I'd carry forward
+Two contracts cost something as well. The edge copies fields from one message to the other by hand, 32 of them in one request here, with review and tests to keep the two sides in step.
 
-- gRPC and REST share HTTP; they differ in how much is decided for you, and inside a system, more decided is usually better.
-- Give each edge its own contract, written from what that caller may say.
-- Put identity in metadata and check it in an interceptor, before validation.
-- Treat status codes and error reasons as API. Strip messages at the edge.
-- Assume nothing is validated and nothing has a deadline until a test or a grep shows you otherwise.
+## What I'd keep
+
+If I were building a system like this from scratch, I would keep the split: gRPC where one organisation ships both ends, REST where someone else writes the client. Each edge gets its own contract, with identity in metadata, checked before validation. Status codes and reasons count as API; messages stop at the edge. Until a test or a grep shows otherwise, I assume nothing is validated and nothing has a deadline.
