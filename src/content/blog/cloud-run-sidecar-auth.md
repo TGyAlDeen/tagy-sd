@@ -1,43 +1,50 @@
 ---
 title: "Service-to-service auth without a service mesh"
-description: "A sidecar proxy pattern on Cloud Run: ingress authentication, egress through a central internal API hub, and an internal load balancer doing the routing — mesh benefits without mesh weight."
+description: "A sidecar proxy pattern on Cloud Run: ingress authentication, egress through a central internal API hub, and an internal load balancer doing the routing. The benefits of a mesh that we needed, without its weight."
 pubDate: "2026-07-12"
 heroImage: "/blog/hero-sidecar.svg"
 ---
 
-Every time I've sized up a service mesh for a platform of about a dozen services, the math has come out the same: the problems were real, the mesh was more machine than the problems deserved. What we actually needed on this platform — Go microservices on Cloud Run behind an internal load balancer — was three things: services shouldn't accept traffic from just anyone, outbound calls should go through one controlled path, and none of that logic should live in application code. We got all three from a **sidecar proxy pattern** and one deliberately boring routing layer.
+This post describes how about a dozen Go microservices on Cloud Run authenticated calls to each other without a service mesh. I'll go through the pieces we used, why outbound calls went through a central hub, what a mesh would have added, and what we learned from running the setup.
+
+We needed three things on this platform: services shouldn't accept traffic from just anyone, outbound calls should leave through one controlled path, and none of that logic should live in application code. A service mesh does all three, and it does a great deal more that we had no use for. We got the three from a sidecar proxy pattern and one plain routing layer.
 
 ## The pieces
 
-- **An internal load balancer with path-based routing** as the front door for service-to-service calls. One stable internal hostname; `/orders/*` routes to the order service, `/payments/*` to the payment gateway, and so on. Cloud Armor sits in front of anything external-facing.
-- **A sidecar container in each Cloud Run service** handling both directions of trust:
-  - **Ingress**: authenticate the caller before the request reaches the application container — verify the identity token, check the caller is on this service's allowlist, reject everything else.
-  - **Egress**: outbound calls leave through the sidecar toward a **central internal API hub**, which is the one place that knows how to reach every internal service (and the handful of external APIs we depended on).
-- **Terraform for all of it** — LB, routes, Cloud Armor policies, service configs — because a routing layer you can't diff is a routing layer you can't trust.
+The front door for service-to-service calls was an internal load balancer with path-based routing. There was one stable internal hostname, with `/orders/*` routed to the order service, `/payments/*` to the payment gateway, and so on. Cloud Armor sat in front of anything that faced outside.
 
-The application containers, meanwhile, speak plain HTTP to `localhost`. A service's business code contains no token minting, no peer verification, no retry-on-auth-failure — it makes a request to its sidecar and the platform does the rest.
+Each Cloud Run service had a sidecar container that handled trust in both directions. On the way in, it authenticated the caller before the request reached the application container: it verified the identity token, checked that the caller was on this service's allowlist, and rejected everything else. On the way out, calls left through the sidecar toward a central internal API hub. The hub was the one place that knew how to reach every internal service, and the handful of external APIs we depended on.
 
-## Why a hub instead of direct calls
+All of it was in Terraform: the load balancer, the routes, the Cloud Armor policies and the service configs. If you can't diff a routing layer, you can't trust it.
 
-Letting every service dial every other service directly is the default, and it works right up until you need to answer "what calls what?" during an incident. Routing egress through a central hub bought us:
+The application containers spoke plain HTTP to `localhost`. A service's business code minted no tokens, verified no peers and retried nothing on auth failures. It made a request to its sidecar, and the platform did the rest.
 
-- **One inventory of dependencies.** The hub's config *is* the service-dependency graph — reviewable in a pull request, greppable at 2 a.m.
-- **One choke point for cross-cutting policy.** Timeouts, retry budgets, and outbound allowlists live in one place instead of twelve `http.Client` configurations that drift apart.
-- **One place external APIs are reached from.** Third-party endpoints, credentials, and their rate limits are the hub's problem; services ask for a capability, not a URL.
+## Why a hub and not direct calls
 
-The cost is honesty about what the hub is: a single point of routing (scaled and replicated, but conceptually singular) and one extra hop of latency. For interactive traffic measured in milliseconds of business logic, the hop was noise. For the failure modes that actually paged us, the hub was where the evidence lived.
+Letting every service call every other service directly is the default. It works until you need to answer "what calls what?" in the middle of an incident. Sending egress through a central hub gave us three things.
 
-## What the mesh would have added — and didn't
+The hub's config was the inventory of dependencies: the service-dependency graph itself, reviewable in a pull request and searchable with grep at 2 a.m.
 
-A mesh earns its complexity when you need mTLS everywhere, traffic splitting, cross-cluster policy, or you're operating hundreds of services owned by many teams. We had a dozen services, one team's worth of ownership, and a managed platform that already handled TLS termination and identity tokens. The sidecar pattern gave us the parts of the mesh value proposition we would actually use — authenticated ingress, controlled egress, uniform policy — using primitives the platform already had.
+Cross-cutting policy had one home. Timeouts, retry budgets and outbound allowlists lived in the hub, where otherwise there would have been twelve `http.Client` configurations drifting apart.
 
-The decision rule I took away: **count the mesh features you'd enable in the first six months.** If the list is "auth between services and knowing what talks to what," you can build that with sidecars and a load balancer you already understand — and debug it with `curl`.
+External APIs were reached from there and nowhere else. Third-party endpoints, their credentials and their rate limits were the hub's concern, so a service asked for a capability and never for a URL.
 
-## Lessons from running it
+The cost is that the hub is a single point of routing, scaled and replicated but still one thing conceptually, and it adds a hop of latency. For interactive traffic whose business logic took milliseconds, that hop didn't register. And for the failures that paged us, the hub was where the evidence was.
 
-- **Put the allowlist check in the sidecar, not the app.** The one time authorization logic leaks into application code, it starts drifting per-service, and you're back to auditing twelve implementations.
-- **Path-based routing ages well.** Adding a service was a Terraform route and an allowlist entry — no DNS ceremonies, no client redeployments.
-- **The sidecar is a deploy-time contract.** Version it and roll it out like a library upgrade: deliberately, service by service, with the old version still accepted during the transition.
-- **Write down the trust model.** Ours fit on half a page: *external traffic terminates at the edge; internal callers are authenticated by identity token at ingress; egress goes through the hub.* That half page did more for onboarding than any diagram.
+## What a mesh would have added
 
-None of this is novel — it's the mesh idea at one-tenth scale. The skill isn't in choosing the famous tool; it's in noticing when the famous tool solves problems you don't have, and building the three features you do need with parts you can hold in your head.
+A mesh is worth its complexity when you need mTLS everywhere, traffic splitting or cross-cluster policy, or when you run hundreds of services owned by many teams. We had a dozen services, one team's worth of ownership, and a managed platform that already handled TLS termination and identity tokens. The sidecar pattern gave us the parts of a mesh we would have used (authenticated ingress, controlled egress, uniform policy) from primitives the platform already had.
+
+The rule I took from it is to count the mesh features you'd turn on in the first six months. If the list is "auth between services, and knowing what talks to what", you can build that with sidecars and a load balancer you already understand, and you can debug it with `curl`.
+
+## Running it
+
+Put the allowlist check in the sidecar and keep it out of the app. Once authorization logic gets into application code it starts to differ from service to service, and you're back to auditing twelve implementations.
+
+Path-based routing aged well. Adding a service meant a Terraform route and an allowlist entry, with no DNS work and no client redeployments.
+
+Treat the sidecar as a deploy-time contract. Version it and roll it out the way you would a library upgrade: deliberately, one service at a time, with the old version still accepted during the transition.
+
+Write down the trust model. Ours fit on half a page: external traffic terminates at the edge, internal callers are authenticated by identity token at ingress, and egress goes through the hub.
+
+None of this is new. It's the idea of a mesh at a tenth of the scale, built from the three features we needed and from parts we could keep in our heads.

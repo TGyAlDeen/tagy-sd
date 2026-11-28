@@ -1,44 +1,52 @@
 ---
 title: "Building a product where the UI is a chat thread"
-description: "LIFF token verification, Flex Message carousels, rich menus, and chatbot flows as routing — chat-platform engineering as a backend discipline."
+description: "LIFF token verification, Flex Message carousels, rich menus, and chatbot flows as routing. Chat-platform engineering as a backend discipline."
 pubDate: "2026-08-24"
 heroImage: "/blog/hero-chat.svg"
 ---
 
-The strangest design review I've been part of had no screens in it. The "UI" under discussion was a chat thread: a rich menu, a handful of message templates, and mini-app panels that opened inside the conversation. I built the backend of a property-search product that lived entirely inside **LINE** — users discovered listings, saved favorites, and booked viewing tours without ever installing an app or opening a browser tab in the usual sense. Working on it convinced me that chat-platform engineering is a backend discipline wearing a frontend costume.
+This post is about building the backend of a product whose whole user interface was a chat thread. I'll go through the three building blocks the chat platform gives you, how identity works across them, how message cards are composed on the server, and why most of the product logic ended up in the backend.
 
-## The platform is your front end — on its terms
+The product was a property search that lived entirely inside LINE. Users discovered listings, saved favorites and booked viewing tours without installing an app or opening a browser tab in the usual sense. The "UI" was a rich menu, a set of message templates, and mini-app panels that opened inside the conversation. I built its backend, and the work turned out to be backend engineering nearly all the way through, including the parts that look like frontend.
 
-The product surface decomposed into three primitives, each with backend consequences:
+## Three building blocks
 
-- **The rich menu** — the persistent tap-target grid pinned under the conversation — was the navigation bar. Every entry deep-links into either a chatbot flow or a mini-app view. Navigation design here is configuration, not code, but the backend defines every destination.
-- **Chatbot flows** handled quick interactions: keyword-routed messages in, template responses out. Think of each flow as a route with a tiny state machine behind it.
-- **LIFF mini-apps** (the platform's embedded web views) carried anything form-like — search filters, comparisons, booking calendars. From the backend's perspective these are ordinary web clients: our service exposed close to sixty REST endpoints, and the mini-apps consumed them like any SPA would.
+The product surface came down to three things the platform provides, and each one had consequences for the backend.
 
-The engineering insight is that all three share one backend identity model, which is where the real work starts.
+The rich menu is the persistent grid of tap targets pinned under the conversation, and it served as the navigation bar. Every entry deep-links into a chatbot flow or a mini-app view. Designing the navigation is configuration work, but the backend defines every destination.
 
-## Identity: verify, don't trust
+Chatbot flows handled the quick interactions, with keyword-routed messages coming in and template responses going out. You can think of each flow as a route with a small state machine behind it.
 
-A mini-app arrives holding a platform-issued ID token. The temptation is to read the user ID out of it and move on. The rules that kept this safe:
+LIFF mini-apps, the platform's embedded web views, carried anything shaped like a form: search filters, comparisons, booking calendars. To the backend these are ordinary web clients. Our service exposed close to sixty REST endpoints, and the mini-apps consumed them the way any single-page app would.
 
-1. **Verify the token server-side, every time.** We handed the client's token to the platform's verification endpoint and resolved the user from the verified profile — validating the signature locally against the platform's published keys is the other legitimate route. Either way, the client-side SDK's claims are a convenience, not an authority.
-2. **Map the platform identity to your own user record**, created on first contact. Our internal ID, not the platform's, flowed through the rest of the system — which later made it possible to reconcile users across the chatbot, the mini-apps, and an external property-management system without the platform ID leaking into every table.
-3. **Webhook events get the same skepticism**: signature verification on every inbound event, and handlers written to be safely re-runnable, because the platform can redeliver.
+All three share one identity model on the backend, and that's where the real work starts.
 
-None of this is exotic OAuth — but a chat platform hands you *three* entry surfaces (webhook, mini-app, bot API) and the discipline is making them converge on one identity path instead of three.
+## Identity
 
-## Flex Messages: server-rendered UI, JSON edition
+A mini-app arrives holding an ID token issued by the platform. It's tempting to read the user ID out of it and move on. We followed three rules instead.
 
-Recommendation and search results went out as **Flex Message carousels** — swipeable card stacks rendered natively in the thread. Building them well felt exactly like server-side rendering:
+Verify the token on the server, every time. We passed the client's token to the platform's verification endpoint and resolved the user from the verified profile. Validating the signature locally against the platform's published keys is the other legitimate way. In both cases the claims that come from the client-side SDK are a convenience, and the server doesn't treat them as authoritative.
 
-- **The backend composes the view.** A card is a JSON document (image, title, price band, action buttons) assembled per user. There is no client code to patch later — what you send is what exists, forever, in that thread.
-- **Every button is a deep link with intent.** Card buttons opened a LIFF view at a specific listing (bot-side navigation rode on keyword-matched messages), so the backend always knew *which* card drove the tap — the analytics story is designed into the message, or it doesn't exist.
-- **Templates need versioning discipline.** Old messages don't re-render when your format evolves; a thread is an immutable history of every template version you ever shipped. We kept template composition in one module, treated like a public contract.
+Map the platform identity to your own user record, created on first contact. Our internal ID was the one that flowed through the rest of the system. That later let us reconcile users across the chatbot, the mini-apps and an external property-management system without the platform ID ending up in every table.
 
-The immutability point deserves emphasis: in a web app you fix the UI and everyone gets it. In a chat thread, **you can only fix the future**. Rollouts of message formats got the caution normally reserved for database migrations.
+Treat webhook events with the same suspicion. We verified the signature on every inbound event and wrote the handlers to be safely re-runnable, because the platform can redeliver.
 
-## Where the logic actually lived
+None of this is unusual OAuth. The difficulty is that a chat platform gives you three entry points (the webhook, the mini-app and the bot API), and you have to make all three arrive at the same identity path.
 
-The mini-apps stayed thin because the interesting problems — who is this user, what should this card contain, what happens on this tap — were all server-side questions. That inversion is the takeaway. On this platform, the backend team effectively owned the user experience: response latency was perceived as "the app being slow," message composition was the visual design, and a webhook outage was a blank storefront.
+## Flex Messages
 
-If you're evaluating a chat-first product build: budget for the platform's constraints early (template size limits, messaging quotas, webhook delivery semantics), centralize identity verification on day one, and treat every message template as a versioned API response. The absence of a traditional frontend doesn't remove the UI work — it moves it into your service layer, where at least it's testable.
+Recommendations and search results went out as Flex Message carousels, which are swipeable stacks of cards rendered natively in the thread. Building them felt a lot like server-side rendering.
+
+The backend composes the view. A card is a JSON document with an image, a title, a price band and action buttons, assembled for each user. There is no client code to patch afterwards. Whatever you send stays in that thread as you sent it.
+
+Every button is a deep link that carries intent. Card buttons opened a LIFF view at a specific listing, while bot-side navigation went through keyword-matched messages, so the backend always knew which card had produced a tap. Analytics has to be designed into the message. If it isn't there when the message is sent, you don't have it.
+
+Templates need version discipline. Old messages don't re-render when your format changes, so a thread is a permanent history of every template version you have shipped. We kept template composition in one module and treated it like a public contract.
+
+That permanence changes how you release. In a web app you fix the UI and everyone gets the fix. In a chat thread you can only change what you send from now on, so we rolled out message formats with the caution people usually keep for database migrations.
+
+## The logic lived in the backend
+
+The mini-apps stayed thin because the interesting questions were all server-side ones: who this user is, what a card should contain, what happens on a tap. In practice the backend team owned the user experience on this platform. Users experienced response latency as the app being slow, message composition as the visual design, and a webhook outage as an empty storefront.
+
+If you're weighing a chat-first build, plan for the platform's constraints early: template size limits, messaging quotas and webhook delivery semantics. Centralize identity verification from the first day, and treat every message template as a versioned API response. The UI work doesn't go away when there's no traditional frontend. It moves into your service layer, where you can at least test it.
