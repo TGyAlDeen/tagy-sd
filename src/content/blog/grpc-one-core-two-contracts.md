@@ -49,7 +49,7 @@ The core and the app do not share a `.proto`. Take one call, the one the app mak
 
 ```proto
 // core contract: nine RPCs, used only by the two edges
-message GetRequestDataRequest {
+message GetCheckDetailsRequest {
   string request_id = 1 [(buf.validate.field).string.min_len = 1];
 }
 ```
@@ -59,10 +59,10 @@ Here is the whole service on the app's side:
 ```proto
 // app contract: four RPCs, three of them take no input
 service VerificationService {
-  rpc GetRequestData(google.protobuf.Empty) returns (GetRequestDataResponse);
-  rpc CheckSignature(CheckSignatureRequest)  returns (google.protobuf.Empty);
-  rpc Cancel(google.protobuf.Empty)          returns (google.protobuf.Empty);
-  rpc GetRedirectURL(google.protobuf.Empty)  returns (GetRedirectURLResponse);
+  rpc GetCheckDetails(google.protobuf.Empty) returns (GetCheckDetailsResponse);
+  rpc SubmitDocument(SubmitDocumentRequest)  returns (google.protobuf.Empty);
+  rpc CancelCheck(google.protobuf.Empty)     returns (google.protobuf.Empty);
+  rpc GetReturnURL(google.protobuf.Empty)    returns (GetReturnURLResponse);
 }
 ```
 
@@ -76,10 +76,10 @@ Interceptors are gRPC's middleware. This chain is short enough to read top to bo
 
 ```go
 grpc.ChainUnaryInterceptor(
-    interceptor.TraceHeader(),         // every later failure has a trace id
-    interceptor.Logger(logger),        // wraps the rest, so rejections are logged
-    interceptor.MaintenanceMode(on),   // one switch closes the edge
-    interceptor.RequestToken(tokens),  // metadata -> request id in context
+    middleware.Trace(),              // every later failure has a trace id
+    middleware.AccessLog(logger),    // wraps the rest, so rejections are logged
+    middleware.Maintenance(on),      // one switch closes the edge
+    middleware.CallerToken(tokens),  // metadata -> request id in context
     protovalidatemw.UnaryServerInterceptor(validator), // contract rules
 )
 ```
