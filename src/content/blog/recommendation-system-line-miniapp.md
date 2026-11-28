@@ -1,17 +1,19 @@
 ---
 title: "Serving ML recommendations inside a LINE mini-app"
-description: "The architecture behind a property-search platform delivered entirely through LINE — Go backend, LIFF mini-apps, an XGBoost inference service, and the batch pipelines that keep recommendations fresh."
+description: "The architecture behind a property-search platform delivered entirely through LINE: a Go backend, LIFF mini-apps, an XGBoost inference service, and the batch pipelines that keep recommendations fresh."
 pubDate: "2026-08-22"
 heroImage: "/blog/hero-reco.svg"
 ---
 
-Ask me what powers a recommendation system, and the honest answer is: mostly not the model. The part of this one I'm proudest of isn't the scoring — it's that a score computed long before anyone asked reliably became a card someone tapped in a chat thread at lunch. That path — score to message, cheap, dependable, inside a chat platform's constraints — is where most of the engineering lives.
+This post describes how a property-search platform served personalized recommendations inside LINE. I built and ran its backend. I'll cover the services involved, why the model was gradient-boosted trees, why recommendations were computed ahead of time, and how they reached people inside a chat thread.
 
-I built and ran the backend of a real-estate discovery platform delivered entirely through **LINE** — no native app, no standalone website for end users. Search, favorites, tour booking, and personalized property recommendations all lived inside chat and LIFF mini-apps. Here's how the recommendation path actually worked, end to end.
+The platform was a real-estate discovery product delivered entirely through LINE, with no native app and no standalone website for end users. Search, favorites, tour booking and recommendations all lived in chat and in LIFF mini-apps.
 
-## The overall architecture
+Most of the engineering here went into the path from a score to a message, and much less into the model. A score was computed long before anyone asked for it, and it had to turn up dependably as a card in someone's chat thread, cheaply and within the chat platform's limits.
 
-Four services, each with one job:
+## The services
+
+There were four, each with one job:
 
 | Component | Stack | Role |
 |---|---|---|
@@ -20,58 +22,56 @@ Four services, each with one job:
 | Admin panel | PHP / Laravel | Internal ops: listings, reservations, staff |
 | Batch jobs | Go on ECS (scheduled tasks) | Recommendation precompute, notification campaigns, master-data import |
 
-Data lived in Aurora MySQL; infrastructure was ECS Fargate behind an ALB with WAF and CloudFront, all managed with Terraform, with an external property-management system integrated over authenticated REST for listing data and reservation sync.
+The data lived in Aurora MySQL. The infrastructure was ECS Fargate behind an ALB, with WAF and CloudFront, all managed with Terraform. An external property-management system supplied listing data and reservation sync over authenticated REST.
 
-The Go/Python split was deliberate. The data-science side needed the Python ecosystem — the model was XGBoost, trained on user demographics, geography, and interaction history. The product side needed Go's concurrency and deployment simplicity for the API tier. Drawing the boundary at *"the inference service scores; the backend decides"* kept both teams fast.
+We split Go and Python on purpose. The data-science side needed the Python ecosystem, since the model was XGBoost trained on user demographics, geography and interaction history. The product side wanted Go's concurrency and simple deployment for the API tier. We drew the line at "the inference service scores, the backend decides", and both teams could move quickly on their own side of it.
 
 ## Why gradient boosting, not embeddings
 
-The catalog was new-build properties: a few thousand active listings, each rich in structured attributes (location, price band, layout, developer, completion date). Users arrived with structured attributes of their own — family composition, workplace area, budget signals. This is tabular-matching territory, and **gradient-boosted trees on engineered features beat fancier approaches** on data like this while staying explainable and cheap to retrain.
+The catalog was new-build properties: a few thousand active listings, each with plenty of structured attributes such as location, price band, layout, developer and completion date. Users came with structured attributes of their own, like family composition, workplace area and budget signals. That makes it a tabular matching problem, and on data like this gradient-boosted trees over engineered features do better than fancier approaches, while staying explainable and cheap to retrain.
 
-The feature vector for a (user, property) pair combined:
+The feature vector for a user and a property combined four kinds of input: the user's attributes (demographics, declared preferences, home-area geography), the property's (price, size, distance to the station, completion timing), interaction features that carried most of the signal (budget fit, how well the commute geography matched, layout against household size), and behavioral signals such as favorites, viewed listings and tour history.
 
-- **User attributes** — demographics, declared preferences, home-area geography
-- **Property attributes** — price, size, station distance, completion timing
-- **Interaction features** — the crosses that carry most of the signal: budget fit, commute-geography match, layout vs. household size
-- **Behavioral signals** — favorites, viewed listings, tour history
+Most users were cold-start users, because people don't shop for homes every week. For them the model fell back to attribute matching alone, which a tree model handles comfortably.
 
-Cold start — most users, since people don't shop for homes weekly — degraded gracefully to attribute matching alone, which is exactly the regime where a tree model is comfortable.
+## Computing ahead of the request
 
-## Precompute, don't score at request time
+The decision that shaped everything else was to compute recommendations before the request and never during it.
 
-The single most important architectural decision: **recommendations were computed ahead of the request, not during it.**
+The model ran once per user, at profile registration. It scored the user's attributes into a preference profile that was stored with the user. Scheduled ECS jobs then did the assembly. They walked the users, built a candidate set for each (geography and budget filters cut thousands of listings down), matched the candidates against the stored profile, and wrote the ranked results to a recommendation log in MySQL. The API tier and the chat bot served recommendations as an indexed read over that log, and recomputed from the stored profile only on a miss. The inference service was never on the read path.
 
-The model ran once per user — at profile registration, scoring their attributes into a preference profile stored alongside the user. Scheduled ECS jobs then did the assembly: walk users, build candidate sets (geography and budget filters cut thousands of listings down per user), match them against the stored profile, and write ranked results to a recommendation log in MySQL. The API tier — and the chat bot — served recommendations as an indexed read over that log, recomputing from the stored profile only on a miss. The inference service never sat on the read path at all.
+![Animated diagram: two decoupled lanes: a slow 3 a.m. batch lane scoring candidates and writing ranked results to cache, and a fast lunchtime request lane reading the cache and rendering a card carousel](/blog/inline-precompute.svg)
 
-![Animated diagram: two decoupled lanes — a slow 3 a.m. batch lane scoring candidates and writing ranked results to cache, and a fast lunchtime request lane reading the cache and rendering a card carousel](/blog/inline-precompute.svg)
+Scoring in real time sounds like the more sophisticated design. Precompute was the better fit here, for three reasons.
 
-Real-time scoring was the more sophisticated-sounding option. Precompute won on every axis that mattered here:
+Freshness didn't need more. Property inventory changes daily, and weekly and twice-weekly recommendation passes over a nightly master-data and scoring refresh were fresh enough.
 
-- **Freshness didn't require it.** Property inventory changes daily, not per-second. Weekly and twice-weekly recommendation passes over a nightly master-data-and-scoring refresh were genuinely fresh enough.
-- **Failure isolation.** If the inference service fell over, profile updates degraded — but recommendations kept serving from stored results, and users never saw an error. In a request-path design, an ML outage becomes a product outage.
-- **Push notifications need batch anyway.** The campaign pipeline — "new properties match your profile" — walks users, checks scores, and sends messages. That *is* a batch job; making the serving path share its output meant one recommendation source of truth instead of two drifting ones.
+Failures stayed contained. If the inference service went down, profile updates degraded, but recommendations kept being served from stored results and users never saw an error. With scoring on the request path, an ML outage would have been a product outage.
 
-## The LINE delivery layer
+Push notifications needed a batch anyway. The campaign pipeline ("new properties match your profile") walks users, checks scores and sends messages, which is a batch job by nature. Having the serving path share its output gave us one source of recommendations where there could have been two that drifted apart.
 
-The chat platform is not a browser, and treating it like one produces clumsy products. The pieces that mattered:
+## Delivering inside LINE
 
-- **LIFF mini-apps** for anything form-like or list-like — search, filters, favorites, booking. From the backend's perspective they're just web clients hitting REST endpoints with a platform ID token; verify the token, map the platform user to your user, proceed as normal.
-- **Flex Message carousels** for recommendation delivery in chat. A recommendation push isn't a link — it's a swipeable card carousel rendered natively in the conversation, each card deep-linking into the LIFF detail view. Click-through lives or dies on this rendering.
-- **Rich menu + chatbot flows** as navigation, so users could reach every feature without ever typing.
-- **Rate-limited push campaigns.** Messaging APIs meter you, and users churn hard on notification spam. Campaign batches were throttled, deduplicated against recent sends, and capped per user per period. On a chat platform, over-messaging is the fastest way to lose the channel entirely — the user blocks you and every future recommendation with you.
+A chat platform is not a browser, and products that treat it like one come out clumsy. Four pieces mattered.
 
-One operational lesson from the API tier: with Go's concurrency it's tempting to fan out — score check here, favorite lookup there. Most of our production issues in that layer were nil-safety and lock-contention bugs from unnecessary parallelism. Boring sequential handlers with Redis in front turned out faster *and* more debuggable than clever ones.
+LIFF mini-apps handled anything shaped like a form or a list: search, filters, favorites and booking. To the backend they're web clients calling REST endpoints with a platform ID token. You verify the token, map the platform user to your own user, and carry on as normal.
 
-## What made it work
+Flex Message carousels delivered the recommendations in chat. A recommendation push arrives as a swipeable card carousel rendered natively in the conversation, and each card deep-links into the LIFF detail view. Click-through depends heavily on how those cards render.
 
-Looking back, the system's quality came from three boundaries, not from the model:
+A rich menu and chatbot flows provided the navigation, so users could reach every feature without typing.
 
-1. **Inference is a service with an API contract** — the model can be retrained, swapped, or A/B'd without the product tier knowing.
-2. **Serving is decoupled from scoring** — batch precompute means user-facing latency and ML availability are independent problems.
-3. **The channel is a first-class constraint** — recommendations were designed for how people actually receive them (a card carousel in a chat thread), not as an afterthought bolted onto a generic API.
+Push campaigns were rate-limited. Messaging APIs meter you, and users leave quickly when they're spammed. Campaign batches were throttled, deduplicated against recent sends and capped per user per period. On a chat platform, sending too much is the fastest way to lose the channel altogether, because the user blocks you and every future recommendation goes with that.
 
-The model was maybe 20% of the work. The other 80% was making sure a score computed ahead of time became a card a user tapped at lunch — and that nothing between those two moments could take the product down.
+One operational lesson came from the API tier. Go's concurrency makes it tempting to fan out, with a score check in one goroutine and a favorite lookup in another. Most of our production issues in that layer were nil-safety and lock-contention bugs that came from parallelism we didn't need. Plain sequential handlers with Redis in front turned out both faster and easier to debug.
 
----
+## Three boundaries
 
-*This post anchors a short series on the same platform: [Building a product where the UI is a chat thread](/blog/chat-thread-as-ui/), [The push pipeline that didn't get blocked](/blog/push-notification-pipeline/), and [The lock contention that wasn't in the query plan](/blog/innodb-lock-contention/).*
+The quality of this system came from three boundaries.
+
+Inference was a service with an API contract, so the model could be retrained, swapped or A/B tested without the product tier knowing.
+
+Serving was decoupled from scoring. Because of the batch precompute, user-facing latency and ML availability were separate problems.
+
+The channel was treated as a constraint from the start. Recommendations were designed for the way people received them, as a card carousel in a chat thread, and not added onto a generic API afterwards.
+
+This post is the first in a short series about the same platform. The others are [Building a product where the UI is a chat thread](/blog/chat-thread-as-ui/), [The push pipeline that didn't get blocked](/blog/push-notification-pipeline/), and [The lock contention that wasn't in the query plan](/blog/innodb-lock-contention/).
