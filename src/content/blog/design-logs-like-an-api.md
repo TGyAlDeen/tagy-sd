@@ -7,7 +7,7 @@ heroImage: "/blog/hero-logs.svg"
 
 This post is about answering business questions from application logs, and what that requires of the log lines themselves. I'll describe what made our logs queryable, a change where we first added a new log line and then replaced it with one extra field, three problems that cost us hours, and how the queries became a shared manual.
 
-It started with a stakeholder's question: how many uploads failed yesterday, and how many of those were the customers' own mistakes? No dashboard had the answer. No table had it either, because processed records were purged on a schedule by design. The logs were the only record that survived. Whether logs can answer a question like that depends on choices someone made months earlier, usually without much thought, while typing a log statement.
+It started with a stakeholder's question: how many uploads failed yesterday, and how many of those were the customers' own mistakes? No dashboard had the answer. No table had it either, because processed records were purged on a schedule by design. Whether logs can answer a question like that depends on choices someone made months earlier, usually without much thought, while typing a log statement.
 
 A log line that queries read is an API. It has consumers, a schema and compatibility obligations, and nobody treats it that way until the first hard question arrives.
 
