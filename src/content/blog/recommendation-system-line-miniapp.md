@@ -4,6 +4,7 @@ description: "The architecture behind a property-search platform delivered entir
 pubDate: "2026-08-22"
 heroImage: "/blog/hero-reco.svg"
 thumbnail: "/blog/thumb/reco.jpg"
+tags: [ml, line, batch]
 ---
 
 I built and ran the backend for a property-search platform that served personalized recommendations entirely inside LINE.

@@ -4,6 +4,7 @@ description: "コマンドにはCloud Tasks、イベントにはPub/Sub。同じ
 pubDate: "2026-09-01"
 heroImage: "/blog/hero-two-outboxes.svg"
 thumbnail: "/blog/thumb/two-outboxes.jpg"
+tags: [messaging, gcp, architecture]
 ---
 
 1つのプラットフォームで、2つのメッセージシステムを使い分けていました。非同期処理の一方にはCloud Tasks、もう一方にはPub/Sub、どちらも同じTransactional Outboxの上に乗っています。

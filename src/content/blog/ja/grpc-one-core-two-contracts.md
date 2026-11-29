@@ -5,6 +5,7 @@ pubDate: "2026-11-28"
 heroImage: "/blog/hero-grpc.svg"
 thumbnail: "/blog/thumb/grpc.jpg"
 heroImageAlt: "図：モバイルアプリと事業者のAPIクライアントが、1つのタスク内にあるgRPCエッジとRESTエッジという2つのエッジを通って、1つのgRPCコアに到達する。"
+tags: [api-design, go, architecture]
 ---
 
 3か月前、[gRPCがどこにもない](/ja/blog/two-outboxes-one-pattern/)プラットフォームについて書き、すべてをHTTP/JSONという1つのトランスポートに揃えるのは強みだと主張しました。あのプラットフォームにとっては、いまでもそう思っています。

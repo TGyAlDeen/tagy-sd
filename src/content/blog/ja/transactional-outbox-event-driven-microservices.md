@@ -4,6 +4,7 @@ description: "Cloud RunとSpannerを使ったプラットフォームで、Trans
 pubDate: "2026-06-14"
 heroImage: "/blog/hero-outbox.svg"
 thumbnail: "/blog/thumb/outbox.jpg"
+tags: [messaging, gcp, database]
 ---
 
 決済はキャプチャされるのに、それに対応する注文は凍ったままです。何もクラッシュせず、アラームも鳴らず、システムはただ静かに自分自身と食い違い始めます。それに気づく唯一の方法は、突合クエリだけです。

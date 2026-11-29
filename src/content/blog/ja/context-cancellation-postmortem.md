@@ -4,6 +4,7 @@ description: "Goのコンテキストキャンセルを巡る本番ポストモ�
 pubDate: "2026-07-19"
 heroImage: "/blog/hero-context.svg"
 thumbnail: "/blog/thumb/context.jpg"
+tags: [go, concurrency]
 ---
 
 いつまで経っても温まらないキャッシュ。症状はそれがすべてでした。

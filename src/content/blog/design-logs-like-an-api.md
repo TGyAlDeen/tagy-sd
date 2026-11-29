@@ -4,6 +4,7 @@ description: "Business questions answered from CloudWatch Logs Insights: log-lin
 pubDate: "2026-08-26"
 heroImage: "/blog/hero-logs.svg"
 thumbnail: "/blog/thumb/logs.jpg"
+tags: [operations, aws, serverless]
 ---
 
 Application logs can answer business questions, if the lines were written to allow it. This is a story about finding out exactly how much that requires.

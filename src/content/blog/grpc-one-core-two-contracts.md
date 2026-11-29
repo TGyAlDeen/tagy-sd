@@ -5,6 +5,7 @@ pubDate: "2026-11-28"
 heroImage: "/blog/hero-grpc.svg"
 thumbnail: "/blog/thumb/grpc.jpg"
 heroImageAlt: "Diagram: a mobile app and a business API client reach one gRPC core through two edges, a gRPC edge and a REST edge, inside one task."
+tags: [api-design, go, architecture]
 ---
 
 Three months ago I wrote about a platform with [no gRPC anywhere](/blog/two-outboxes-one-pattern/), and I argued that using one HTTP/JSON transport for everything was a strength. I still think it was, for that platform.

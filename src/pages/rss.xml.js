@@ -1,6 +1,7 @@
 import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 import { postLang } from "../i18n";
+import { tagLabel } from "../tags";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
 
 export async function GET(context) {
@@ -13,6 +14,7 @@ export async function GET(context) {
 		site: context.site,
 		items: posts.map((post) => ({
 			...post.data,
+			categories: post.data.tags.map((t) => tagLabel(t, "en")),
 			link: `/blog/${post.id}/`,
 		})),
 	});

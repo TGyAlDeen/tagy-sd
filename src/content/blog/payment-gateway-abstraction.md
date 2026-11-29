@@ -4,6 +4,7 @@ description: "Card with 3DS, wallet, convenience store and direct debit behind a
 pubDate: "2026-06-28"
 heroImage: "/blog/hero-payments.svg"
 thumbnail: "/blog/thumb/payments.jpg"
+tags: [api-design, architecture]
 ---
 
 This is about an e-commerce platform I worked on that took payments four different ways, while only one service knew anything about the payment provider.

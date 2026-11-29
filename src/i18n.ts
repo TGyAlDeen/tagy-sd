@@ -28,6 +28,8 @@ export const UI: Record<
 		prevPage: string;
 		nextPage: string;
 		pageN: (n: number) => string;
+		topics: string;
+		allTopics: string;
 	}
 > = {
 	en: {
@@ -43,6 +45,8 @@ export const UI: Record<
 		prevPage: 'Previous page',
 		nextPage: 'Next page',
 		pageN: (n) => `Page ${n}`,
+		topics: 'Topics',
+		allTopics: 'All',
 	},
 	ja: {
 		home: 'ホーム',
@@ -57,6 +61,8 @@ export const UI: Record<
 		prevPage: '前のページ',
 		nextPage: '次のページ',
 		pageN: (n) => `${n}ページ目`,
+		topics: 'トピック',
+		allTopics: 'すべて',
 	},
 	ar: {
 		home: 'الرئيسية',
@@ -71,6 +77,8 @@ export const UI: Record<
 		prevPage: 'الصفحة السابقة',
 		nextPage: 'الصفحة التالية',
 		pageN: (n) => `الصفحة ${n}`,
+		topics: 'المواضيع',
+		allTopics: 'الكل',
 	},
 };
 

@@ -4,6 +4,7 @@ description: "最大1000並列のGoワーカーが、それぞれ自分のユー
 pubDate: "2026-08-30"
 heroImage: "/blog/hero-locks.svg"
 thumbnail: "/blog/thumb/locks.jpg"
+tags: [database, concurrency, go]
 ---
 
 各ワーカーは自分のユーザーの行にしか触れていないのに、InnoDBはそれでもワーカー同士のデッドロックを検出し続けていました。この記事で扱うのはその問題で、舞台はMySQLに書き込む夜間のGoバッチジョブです。

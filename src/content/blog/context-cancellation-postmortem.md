@@ -4,6 +4,7 @@ description: "A production postmortem on Go context cancellation: a fire-and-for
 pubDate: "2026-07-19"
 heroImage: "/blog/hero-context.svg"
 thumbnail: "/blog/thumb/context.jpg"
+tags: [go, concurrency]
 ---
 
 A cache that never seemed to warm up. That was the entire symptom.

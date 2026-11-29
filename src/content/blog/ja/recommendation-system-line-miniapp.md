@@ -4,6 +4,7 @@ description: "LINEだけで完結する物件探しプラットフォームの�
 pubDate: "2026-08-22"
 heroImage: "/blog/hero-reco.svg"
 thumbnail: "/blog/thumb/reco.jpg"
+tags: [ml, line, batch]
 ---
 
 私は、物件探しプラットフォームがLINEの中だけでパーソナライズされたレコメンドを提供する、そのバックエンドを構築し、運用していました。

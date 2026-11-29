@@ -4,6 +4,7 @@ description: "LIFF token verification, Flex Message carousels, rich menus, and c
 pubDate: "2026-08-24"
 heroImage: "/blog/hero-chat.svg"
 thumbnail: "/blog/thumb/chat.jpg"
+tags: [line, architecture]
 ---
 
 Picture a product with no app to install and no browser tab to open, not in the usual sense anyway. Everything happens inside a chat thread.

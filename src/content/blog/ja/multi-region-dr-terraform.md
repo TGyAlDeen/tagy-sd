@@ -4,6 +4,7 @@ description: "東京プライマリ、大阪スタンバイ、Terraformモジュ
 pubDate: "2026-08-12"
 heroImage: "/blog/hero-dr.svg"
 thumbnail: "/blog/thumb/dr.jpg"
+tags: [aws, operations]
 ---
 
 理由はどうあれ、東京が数時間ダウンしたとします。大阪にはスタンバイリージョンが用意されています。本当に問われるのは、アーキテクチャ図にセカンドリージョンが描かれているかどうかではありません。実際にそこへフェイルオーバーしたことがあるかどうかです。

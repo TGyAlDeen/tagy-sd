@@ -4,6 +4,7 @@ description: "Tokyo primary, Osaka standby, one Terraform module set: what to re
 pubDate: "2026-08-12"
 heroImage: "/blog/hero-dr.svg"
 thumbnail: "/blog/thumb/dr.jpg"
+tags: [aws, operations]
 ---
 
 Say Tokyo goes dark for a few hours, for whatever reason. You have a standby region sitting in Osaka. The real question isn't whether the architecture diagram shows a second region. It's whether anyone has actually failed over to it.

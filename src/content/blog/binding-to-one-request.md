@@ -5,6 +5,7 @@ pubDate: "2026-11-29"
 heroImage: "/blog/hero-binding.svg"
 thumbnail: "/blog/thumb/binding.jpg"
 heroImageAlt: "Diagram: the business client sends data, the REST edge hashes it into a digest that the platform stores, the mobile app hands the digest to the card, the card signs it, and the core sends certificate, signature and the stored digest to the provider, which checks both the card and the signature; the digest goes back to the client with the result."
+tags: [security, identity, api-design]
 ---
 
 This is the third post I've written about an identity-verification system I worked on. The [first one](/blog/grpc-one-core-two-contracts/) was about how the mobile app and the business clients talk to it. The [second](/blog/sealed-after-verification/) was about how it stores personal data in a form it can't read back. That second post had a section about something called the digest, and it wasn't clear there. It needed more explanation than that post had room for, so I took it out and gave it this one.

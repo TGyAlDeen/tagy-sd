@@ -4,6 +4,7 @@ description: "Notification campaigns as scheduled batch jobs: eligibility and de
 pubDate: "2026-08-28"
 heroImage: "/blog/hero-push.svg"
 thumbnail: "/blog/thumb/push.jpg"
+tags: [batch, operations]
 ---
 
 Send the same push twice, or send it to someone who's already opted out, and nothing breaks. There's no error, no page, no crash. The only thing that happens is quiet: the user taps "block", and the channel to that person closes for good.

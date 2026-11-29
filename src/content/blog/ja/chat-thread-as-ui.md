@@ -4,6 +4,7 @@ description: "LIFFトークンの検証、Flex Messageカルーセル、リッ�
 pubDate: "2026-08-24"
 heroImage: "/blog/hero-chat.svg"
 thumbnail: "/blog/thumb/chat.jpg"
+tags: [line, architecture]
 ---
 
 インストールするアプリも、普通の意味で開くブラウザのタブもないプロダクトを想像してみてください。すべてはチャットスレッドの中で起こります。

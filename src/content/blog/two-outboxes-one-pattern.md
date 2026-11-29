@@ -4,6 +4,7 @@ description: "Cloud Tasks for commands, Pub/Sub for events: the same transaction
 pubDate: "2026-09-01"
 heroImage: "/blog/hero-two-outboxes.svg"
 thumbnail: "/blog/thumb/two-outboxes.jpg"
+tags: [messaging, gcp, architecture]
 ---
 
 One platform, two message systems: Cloud Tasks for one kind of async work, Pub/Sub for another, both built behind the same transactional outbox.

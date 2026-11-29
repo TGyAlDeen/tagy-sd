@@ -4,6 +4,7 @@ description: "50個超のLambda関数、ヘキサゴナルアーキテクチャ�
 pubDate: "2026-07-26"
 heroImage: "/blog/hero-serverless.svg"
 thumbnail: "/blog/thumb/serverless.jpg"
+tags: [serverless, aws, architecture]
 ---
 
 このB2Bデータ受付プラットフォームは、AWS上で全面的にサーバーレスとして構築し、私がその技術デリバリーをリードしました。この要件は、誰かに最初に説明されたときには小さく聞こえます。

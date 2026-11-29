@@ -9,6 +9,7 @@ import Icon from './Icon.astro';
 import LangRouter from './LangRouter.astro';
 import { SITE_DESCRIPTION } from '../consts';
 import { DIR, UI, BLOG_LOCALES, blogIndexUrl, type Lang } from '../i18n';
+import { TAG_SLUGS, tagLabel } from '../tags';
 
 interface Props {
 	posts: CollectionEntry<'blog'>[];
@@ -18,6 +19,10 @@ const { posts, lang } = Astro.props;
 const t = UI[lang];
 // Every blog locale always has a blog index.
 const alternates = Object.fromEntries(BLOG_LOCALES.map((l) => [l, blogIndexUrl(l)]));
+// Topics that have posts, most used first (ties keep the order in src/tags.ts).
+const topics = TAG_SLUGS.map((tag) => ({ tag, count: posts.filter((p) => p.data.tags.includes(tag)).length }))
+	.filter((x) => x.count > 0)
+	.sort((a, b) => b.count - a.count);
 ---
 
 <!doctype html>
@@ -49,6 +54,16 @@ const alternates = Object.fromEntries(BLOG_LOCALES.map((l) => [l, blogIndexUrl(l
 					</button>
 				</div>
 			</header>
+			<div class="topics" id="topics" role="group" aria-label={t.topics} hidden>
+				<button type="button" data-tag="" aria-pressed="true">
+					{t.allTopics} <span class="n">{posts.length}</span>
+				</button>
+				{topics.map(({ tag, count }) => (
+					<button type="button" data-tag={tag} aria-pressed="false">
+						{tagLabel(tag, lang)} <span class="n">{count}</span>
+					</button>
+				))}
+			</div>
 			<div class="posts" id="posts">
 				{posts.map((post) => <PostCard post={post} showImage />)}
 			</div>
@@ -82,7 +97,18 @@ const alternates = Object.fromEntries(BLOG_LOCALES.map((l) => [l, blogIndexUrl(l
 				const GRID_ROWS = 4, GRID_MIN = 6, LIST_SIZE = 10;
 				const posts = document.getElementById('posts');
 				const pager = document.getElementById('pager');
-				const cards = [...posts.children];
+				const all = [...posts.children];
+				// Topic filter: one topic at a time, kept in ?tag= so a filtered view can be linked.
+				const topics = document.getElementById('topics');
+				const chips = [...topics.querySelectorAll('button')];
+				let tag = new URLSearchParams(location.search).get('tag') || '';
+				if (!chips.some((c) => c.dataset.tag === tag)) tag = '';
+				let cards = all;
+				const filter = () => {
+					cards = tag ? all.filter((c) => c.dataset.tags.split(' ').includes(tag)) : all;
+					for (const c of all) c.hidden = true;
+					for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.tag === tag));
+				};
 				let page = Math.max(1, parseInt(new URLSearchParams(location.search).get('page') || '1', 10) || 1);
 				const perPage = () => {
 					if (document.documentElement.dataset.blogView === 'list') return LIST_SIZE;
@@ -120,6 +146,8 @@ const alternates = Object.fromEntries(BLOG_LOCALES.map((l) => [l, blogIndexUrl(l
 					const url = new URL(location.href);
 					if (page > 1) url.searchParams.set('page', String(page));
 					else url.searchParams.delete('page');
+					if (tag) url.searchParams.set('tag', tag);
+					else url.searchParams.delete('tag');
 					history.replaceState(null, '', url);
 					if (scroll) posts.scrollIntoView({ block: 'start' });
 				};
@@ -131,7 +159,18 @@ const alternates = Object.fromEntries(BLOG_LOCALES.map((l) => [l, blogIndexUrl(l
 				};
 
 				apply(document.documentElement.dataset.blogView === 'list' ? 'list' : 'grid');
-				render();
+				topics.hidden = false;
+				filter();
+				go(page, false); // also drops a stale ?page= or unknown ?tag= from the URL
+				for (const chip of chips) {
+					chip.addEventListener('click', () => {
+						// Clicking the active topic again clears it.
+						tag = chip.dataset.tag === tag ? '' : chip.dataset.tag;
+						filter();
+						go(1, false);
+					});
+				}
+				topics.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 				let timer;
 				window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(resize, 150); });
 				for (const key of ['grid', 'list']) {
@@ -148,7 +187,7 @@ const alternates = Object.fromEntries(BLOG_LOCALES.map((l) => [l, blogIndexUrl(l
 
 <style>
 	.page-head {
-		margin-bottom: 2.5rem;
+		margin-bottom: 1.5rem;
 		display: flex;
 		align-items: flex-end;
 		justify-content: space-between;
@@ -178,6 +217,38 @@ const alternates = Object.fromEntries(BLOG_LOCALES.map((l) => [l, blogIndexUrl(l
 	}
 	.view-toggle button:hover { color: var(--text); }
 	.view-toggle button.active { background: var(--surface-2); color: var(--text); }
+
+	.topics {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		margin-bottom: 1.75rem;
+	}
+	.topics[hidden] { display: none; }
+	.topics button {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		height: 2.1rem;
+		padding: 0 0.85rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		background: var(--surface);
+		color: var(--text-2);
+		font: inherit;
+		font-size: 0.85rem;
+		white-space: nowrap;
+		cursor: pointer;
+		transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+	}
+	.topics button:hover { color: var(--text); border-color: var(--border-strong); }
+	.topics button[aria-pressed='true'] {
+		background: var(--text);
+		color: var(--bg);
+		border-color: var(--text);
+		font-weight: 600;
+	}
+	.topics .n { font-family: var(--font-mono); font-size: 0.72rem; opacity: 0.65; }
 
 	/* grid view (default) */
 	.posts {
@@ -230,7 +301,7 @@ const alternates = Object.fromEntries(BLOG_LOCALES.map((l) => [l, blogIndexUrl(l
 	:global(html[data-blog-view='list']) .posts :global(.card.post) {
 		display: grid;
 		grid-template-columns: 7.5rem minmax(0, 1fr) auto;
-		grid-template-areas: 'date title read' 'date desc read';
+		grid-template-areas: 'date title read' 'date desc read' 'date tags read';
 		align-items: center;
 		column-gap: 1.25rem;
 		row-gap: 0.2rem;
@@ -246,14 +317,25 @@ const alternates = Object.fromEntries(BLOG_LOCALES.map((l) => [l, blogIndexUrl(l
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 	}
+	:global(html[data-blog-view='list']) .posts :global(.card.post .tags) { grid-area: tags; margin-top: 0.3rem; }
 	:global(html[data-blog-view='list']) .posts :global(.card.post .read) { grid-area: read; }
 	:global(html[data-blog-view='list']) .posts :global(.card.post:hover) { transform: none; }
 
 	@media (max-width: 640px) {
 		.page-head { flex-direction: column; align-items: flex-start; }
+		/* One swipeable row, bleeding to the screen edge so a cut-off chip hints at more. */
+		.topics {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			margin-inline: -1.25rem;
+			padding-inline: 1.25rem;
+			scrollbar-width: none;
+		}
+		.topics::-webkit-scrollbar { display: none; }
+		.topics button { flex-shrink: 0; }
 		:global(html[data-blog-view='list']) .posts :global(.card.post) {
 			grid-template-columns: minmax(0, 1fr) auto;
-			grid-template-areas: 'date read' 'title read' 'desc read';
+			grid-template-areas: 'date read' 'title read' 'desc read' 'tags read';
 		}
 	}
 </style>

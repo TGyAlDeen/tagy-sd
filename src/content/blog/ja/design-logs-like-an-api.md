@@ -4,6 +4,7 @@ description: "CloudWatch Logs Insightsでビジネスの問いに答える:ロ�
 pubDate: "2026-08-26"
 heroImage: "/blog/hero-logs.svg"
 thumbnail: "/blog/thumb/logs.jpg"
+tags: [operations, aws, serverless]
 ---
 
 アプリケーションログは、行がそう書かれてさえいれば、ビジネス上の問いに答えられます。これは、そのために実際どれだけのことが必要なのかを思い知った話です。

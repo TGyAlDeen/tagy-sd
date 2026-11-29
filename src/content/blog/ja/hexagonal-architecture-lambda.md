@@ -4,6 +4,7 @@ description: "50個超のTypeScript Lambda関数がテスト可能で一貫性�
 pubDate: "2026-08-05"
 heroImage: "/blog/hero-hexagonal.svg"
 thumbnail: "/blog/thumb/hexagonal.jpg"
+tags: [architecture, aws, serverless]
 ---
 
 50個超のTypeScript Lambda関数、ひとつのプラットフォーム、そしてコードベースを出入りしながら回っていくチーム。この記事は、その50個すべてをテスト可能で一貫性のあるものに保った内部構造についてです。50通りの微妙に違うやり方で同じ問題を解決するのではなく。
