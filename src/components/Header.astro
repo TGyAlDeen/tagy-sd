@@ -23,10 +23,10 @@ const aboutUrl = lang === 'en' ? '/about/' : `/${lang}/about/`;
 
 <header class="site-header">
 	<nav class="container">
-		<a href={homeUrl} class="brand mono" aria-label={t.home}><span class="prompt">~/</span>{SITE_HANDLE}</a>
+		<a href={homeUrl} class="brand mono"><span class="prompt">~/</span>{SITE_HANDLE}</a>
 
 		<input id="nav-toggle" class="nav-toggle" type="checkbox" aria-label="Toggle navigation" />
-		<label for="nav-toggle" class="nav-burger" aria-label="Toggle navigation">
+		<label for="nav-toggle" class="nav-burger">
 			<Icon name="menu" size={20} />
 		</label>
 
@@ -37,9 +37,11 @@ const aboutUrl = lang === 'en' ? '/about/' : `/${lang}/about/`;
 		</div>
 
 		<div class="right">
-			<div class="lang mono" aria-label="Language">
+			<div class="lang mono" role="group" aria-label="Language">
 				{
-					LOCALES.map(
+					// Arabic pages stay published for search, but the switch only offers Arabic
+					// to a visitor who is already on an Arabic page.
+					LOCALES.filter((l) => l !== 'ar' || lang === 'ar').map(
 						(l) =>
 							langTargets[l] && (
 								<a href={langTargets[l]} class:list={[{ active: l === lang }]} data-setlang={l} lang={l}>

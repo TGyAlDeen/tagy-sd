@@ -5,17 +5,19 @@ import Icon from './Icon.astro';
 import { postLang, postUrl, DATE_LOCALE, UI } from '../i18n';
 import { tagLabel } from '../tags';
 
-type Props = { post: CollectionEntry<'blog'>; showImage?: boolean };
-const { post, showImage = false } = Astro.props;
+// `heading`: h2 on the blog index (directly under the h1), h3 inside a home-page section.
+// `eager`: load the cover immediately for cards visible on arrival.
+type Props = { post: CollectionEntry<'blog'>; showImage?: boolean; heading?: 'h2' | 'h3'; eager?: boolean };
+const { post, showImage = false, heading: H = 'h3', eager = false } = Astro.props;
 const { title, description, pubDate, heroImage, thumbnail, tags } = post.data;
 const cover = thumbnail ?? heroImage;
 const lang = postLang(post.id);
 ---
 
 <a class="card post spec" href={postUrl(post.id)} data-tags={tags.join(' ')}>
-	{showImage && cover && <img class="cover" src={cover} alt="" width={720} height={360} loading="lazy" />}
+	{showImage && cover && <img class="cover" src={cover} alt="" width={720} height={360} loading={eager ? 'eager' : 'lazy'} decoding="async" />}
 	<div class="date mono muted"><FormattedDate date={pubDate} locale={DATE_LOCALE[lang]} /></div>
-	<h3>{title}</h3>
+	<H class="post-title">{title}</H>
 	<p>{description}</p>
 	{tags.length > 0 && (
 		<ul class="tags">
@@ -27,7 +29,7 @@ const lang = postLang(post.id);
 
 <style>
 	.cover { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; margin-bottom: 0.25rem; }
-	h3 { margin: 0; font-size: 1.05rem; }
+	.post-title { margin: 0; font-size: 1.05rem; }
 	.tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
 	p { margin: 0; font-size: 0.925rem; color: var(--text-2); flex: 1; }
 	.read {
@@ -38,6 +40,6 @@ const lang = postLang(post.id);
 		font-weight: 600;
 		color: var(--accent-text);
 	}
-	.card:hover h3 { color: var(--accent-text); }
+	.card:hover .post-title { color: var(--accent-text); }
 	:global([dir='rtl']) .read :global(svg) { transform: scaleX(-1); }
 </style>
