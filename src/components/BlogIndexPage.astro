@@ -8,7 +8,7 @@ import PostCard from './PostCard.astro';
 import Icon from './Icon.astro';
 import LangRouter from './LangRouter.astro';
 import { SITE_DESCRIPTION } from '../consts';
-import { DIR, UI, LOCALES, blogIndexUrl, type Lang } from '../i18n';
+import { DIR, UI, BLOG_LOCALES, blogIndexUrl, type Lang } from '../i18n';
 
 interface Props {
 	posts: CollectionEntry<'blog'>[];
@@ -16,8 +16,8 @@ interface Props {
 }
 const { posts, lang } = Astro.props;
 const t = UI[lang];
-// Every locale always has a blog index.
-const alternates = Object.fromEntries(LOCALES.map((l) => [l, blogIndexUrl(l)]));
+// Every blog locale always has a blog index.
+const alternates = Object.fromEntries(BLOG_LOCALES.map((l) => [l, blogIndexUrl(l)]));
 ---
 
 <!doctype html>

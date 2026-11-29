@@ -4,7 +4,7 @@ import { SITE_TITLE } from "../../consts";
 import { postLang, postUrl, HOME } from "../../i18n";
 
 export function getStaticPaths() {
-	return [{ params: { lang: "ja" } }, { params: { lang: "ar" } }];
+	return [{ params: { lang: "ja" } }];
 }
 
 export async function GET(context) {

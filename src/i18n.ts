@@ -93,8 +93,16 @@ export function postUrl(id: string): string {
 	return lang === 'en' ? `/blog/${slug}/` : `/${lang}/blog/${slug}/`;
 }
 
+/** Locales the blog is written in. Arabic keeps the home and About pages only. */
+export const BLOG_LOCALES = ['en', 'ja'] as const;
+
+/** The blog language shown to a visitor of the given locale (Arabic falls back to English). */
+export function blogLang(lang: Lang): 'en' | 'ja' {
+	return lang === 'ja' ? 'ja' : 'en';
+}
+
 export function blogIndexUrl(lang: Lang): string {
-	return lang === 'en' ? '/blog/' : `/${lang}/blog/`;
+	return blogLang(lang) === 'en' ? '/blog/' : '/ja/blog/';
 }
 
 export const HOME: Record<

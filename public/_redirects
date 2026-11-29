@@ -1,0 +1,3 @@
+/ar/blog /blog/ 301
+/ar/blog/* /blog/:splat 301
+/ar/rss.xml /rss.xml 301

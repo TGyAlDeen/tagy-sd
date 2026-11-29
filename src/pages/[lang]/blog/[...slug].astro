@@ -14,8 +14,6 @@ export async function getStaticPaths() {
 			const slug = baseSlug(post.id);
 			const alternates: Partial<Record<Lang, string>> = { [lang]: postUrl(post.id) };
 			if (ids.has(slug)) alternates.en = postUrl(slug);
-			const other = lang === 'ja' ? 'ar' : 'ja';
-			if (ids.has(`${other}/${slug}`)) alternates[other] = postUrl(`${other}/${slug}`);
 			return { params: { lang, slug }, props: { post, lang, alternates } };
 		});
 }
