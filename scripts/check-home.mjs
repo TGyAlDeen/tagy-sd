@@ -46,10 +46,10 @@ const checks = [
 		check(`[${lang}] no stale "8 years" on home`, !stale.test(text(home)));
 		check(`[${lang}] no stale "8 years" on about`, !stale.test(text(about)));
 	},
-	// --- impact ---
+	// --- portfolio ---
 	(lang, home) => {
-		check(`[${lang}] impact section`, home.includes('id="impact"'));
-		check(`[${lang}] 9 impact outcome cards (3×3)`, count(home, 'data-impact') === 9);
+		check(`[${lang}] portfolio section`, home.includes('id="portfolio"') && !home.includes('id="impact"'));
+		check(`[${lang}] 9 project cards (3×3)`, count(home, 'data-project') === 9);
 		check(`[${lang}] 15 industry tags`, count(home, 'data-sector') === 15);
 		check(`[${lang}] no featured card`, !home.includes('data-featured') && !home.includes('class="now"'));
 		check(`[${lang}] GovTech KYC on home`, text(home).includes('KYC'));
@@ -73,7 +73,7 @@ const checks = [
 		check(`[${lang}] contact section`, home.includes('id="contact"'));
 		const contact = home.slice(Math.max(0, home.indexOf('id="contact"')), home.indexOf('</main>'));
 		check(`[${lang}] contact has mailto`, home.includes('id="contact"') && contact.includes('href="mailto:'));
-		const order = ['id="impact"', 'id="journey"', 'id="services"', 'id="writing"', 'id="contact"'].map((id) =>
+		const order = ['id="portfolio"', 'id="journey"', 'id="services"', 'id="writing"', 'id="contact"'].map((id) =>
 			home.indexOf(id),
 		);
 		check(`[${lang}] section order`, order.every((i, n) => i > 0 && (n === 0 || i > order[n - 1])));
@@ -121,7 +121,7 @@ const checks = [
 	// --- blueprint: spec-sheet cards ---
 	(lang, home, about) => {
 		const specs = (html) => (html.match(/class="[^"]*\bspec\b/g) || []).length;
-		// 9 impact + 7 journey + 3 services + 3 posts + contact band
+		// 9 projects + 7 journey + 3 services + 3 posts + contact band
 		check(`[${lang}] blueprint: home cards are spec sheets`, specs(home) >= 23);
 		// 2 panels + 2 products
 		check(`[${lang}] blueprint: about cards are spec sheets`, specs(about) >= 4);

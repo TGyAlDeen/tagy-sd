@@ -123,8 +123,8 @@ export const HOME: Record<
 		metaDesc: string;
 		ctaWork: string;
 		ctaWriting: string;
-		impactEyebrow: string;
-		impactTitle: string;
+		portfolioEyebrow: string;
+		portfolioTitle: string;
 		journeyEyebrow: string;
 		journeyTitle: string;
 		servicesEyebrow: string;
@@ -146,8 +146,8 @@ export const HOME: Record<
 		metaDesc: SITE_DESCRIPTION,
 		ctaWork: 'Work with me',
 		ctaWriting: 'Read the writing',
-		impactEyebrow: 'Impact',
-		impactTitle: "Technology in people's everyday lives",
+		portfolioEyebrow: 'Portfolio',
+		portfolioTitle: "Projects I've worked on",
 		journeyEyebrow: 'Journey',
 		journeyTitle: 'How I got here',
 		servicesEyebrow: 'What I do',
@@ -170,8 +170,8 @@ export const HOME: Record<
 			'東京のシニアリードソフトウェアエンジニア——AWS/GCP上の分散システム、GoとJava、本番のLLM/RAGサービス。',
 		ctaWork: '相談する',
 		ctaWriting: '記事を読む',
-		impactEyebrow: 'インパクト',
-		impactTitle: '人々の日常を支える技術',
+		portfolioEyebrow: 'ポートフォリオ',
+		portfolioTitle: '携わったプロジェクト',
 		journeyEyebrow: 'キャリア',
 		journeyTitle: 'これまでの歩み',
 		servicesEyebrow: '提供できること',
@@ -194,8 +194,8 @@ export const HOME: Record<
 			'مهندس برمجيات رئيسي أول في طوكيو — أنظمة موزعة على AWS وGCP، بلغتي Go وJava، وخدمات LLM/RAG في الإنتاج.',
 		ctaWork: 'لنعمل معًا',
 		ctaWriting: 'اقرأ المقالات',
-		impactEyebrow: 'الأثر',
-		impactTitle: 'تقنية في حياة الناس اليومية',
+		portfolioEyebrow: 'الأعمال',
+		portfolioTitle: 'مشاريع عملتُ عليها',
 		journeyEyebrow: 'المسيرة',
 		journeyTitle: 'كيف وصلت إلى هنا',
 		servicesEyebrow: 'ما أقدّمه',
