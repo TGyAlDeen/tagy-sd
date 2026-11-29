@@ -14,6 +14,8 @@ const blog = defineCollection({
 		updatedDate: z.coerce.date().optional(),
 		heroImage: z.string().optional(),
 		heroImageAlt: z.string().optional(),
+		// Photo shown on blog cards; the animated heroImage stays on the post page.
+		thumbnail: z.string().optional(),
 	}),
 });
 

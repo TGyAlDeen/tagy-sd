@@ -6,12 +6,13 @@ import { postLang, postUrl, DATE_LOCALE, UI } from '../i18n';
 
 type Props = { post: CollectionEntry<'blog'>; showImage?: boolean };
 const { post, showImage = false } = Astro.props;
-const { title, description, pubDate, heroImage } = post.data;
+const { title, description, pubDate, heroImage, thumbnail } = post.data;
+const cover = thumbnail ?? heroImage;
 const lang = postLang(post.id);
 ---
 
 <a class="card post spec" href={postUrl(post.id)}>
-	{showImage && heroImage && <img class="cover" src={heroImage} alt="" width={720} height={360} loading="lazy" />}
+	{showImage && cover && <img class="cover" src={cover} alt="" width={720} height={360} loading="lazy" />}
 	<div class="date mono muted"><FormattedDate date={pubDate} locale={DATE_LOCALE[lang]} /></div>
 	<h3>{title}</h3>
 	<p>{description}</p>

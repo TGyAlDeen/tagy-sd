@@ -3,6 +3,7 @@ title: "2つのOutbox、1つのパターン"
 description: "コマンドにはCloud Tasks、イベントにはPub/Sub。同じTransactional Outbox、同じリレーの形、同じHTTP配送。本当の分岐点は中間層、そしてルーティングを誰が所有するかです。"
 pubDate: "2026-09-01"
 heroImage: "/blog/hero-two-outboxes.svg"
+thumbnail: "/blog/thumb/two-outboxes.jpg"
 ---
 
 この記事は、あるプラットフォームが Cloud Tasks と Pub/Sub という2つのメッセージシステムを、同じTransactional Outboxパターンの背後で使い分けていた話です。2つの経路が共有するもの、唯一異なる点、それぞれの実例、リレーのクラッシュから守る重複排除ルール、そして単一のトランスポートを保つことがなぜ重要だったかを説明します。

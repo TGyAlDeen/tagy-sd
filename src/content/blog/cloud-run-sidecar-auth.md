@@ -3,6 +3,7 @@ title: "Service-to-service auth without a service mesh"
 description: "A sidecar proxy pattern on Cloud Run: ingress authentication, egress through a central internal API hub, and an internal load balancer doing the routing. The benefits of a mesh that we needed, without its weight."
 pubDate: "2026-07-12"
 heroImage: "/blog/hero-sidecar.svg"
+thumbnail: "/blog/thumb/sidecar.jpg"
 ---
 
 This post describes how about a dozen Go microservices on Cloud Run authenticated calls to each other without a service mesh. I'll go through the pieces we used, why outbound calls went through a central hub, what a mesh would have added, and what we learned from running the setup.

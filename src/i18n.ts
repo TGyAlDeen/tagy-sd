@@ -24,6 +24,10 @@ export const UI: Record<
 		read: string;
 		gridView: string;
 		listView: string;
+		pagination: string;
+		prevPage: string;
+		nextPage: string;
+		pageN: (n: number) => string;
 	}
 > = {
 	en: {
@@ -35,6 +39,10 @@ export const UI: Record<
 		read: 'Read',
 		gridView: 'Grid view',
 		listView: 'List view',
+		pagination: 'Pages',
+		prevPage: 'Previous page',
+		nextPage: 'Next page',
+		pageN: (n) => `Page ${n}`,
 	},
 	ja: {
 		home: 'ホーム',
@@ -45,6 +53,10 @@ export const UI: Record<
 		read: '読む',
 		gridView: 'グリッド表示',
 		listView: 'リスト表示',
+		pagination: 'ページ送り',
+		prevPage: '前のページ',
+		nextPage: '次のページ',
+		pageN: (n) => `${n}ページ目`,
 	},
 	ar: {
 		home: 'الرئيسية',
@@ -55,6 +67,10 @@ export const UI: Record<
 		read: 'اقرأ',
 		gridView: 'عرض شبكي',
 		listView: 'عرض قائمة',
+		pagination: 'الصفحات',
+		prevPage: 'الصفحة السابقة',
+		nextPage: 'الصفحة التالية',
+		pageN: (n) => `الصفحة ${n}`,
 	},
 };
 

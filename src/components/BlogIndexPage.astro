@@ -52,6 +52,16 @@ const alternates = Object.fromEntries(LOCALES.map((l) => [l, blogIndexUrl(l)]));
 			<div class="posts" id="posts">
 				{posts.map((post) => <PostCard post={post} showImage />)}
 			</div>
+			<nav
+				class="pager"
+				id="pager"
+				aria-label={t.pagination}
+				data-prev={t.prevPage}
+				data-next={t.nextPage}
+				data-page={t.pageN(0)}
+				hidden
+			>
+			</nav>
 		</main>
 		<Footer />
 		<LangRouter lang={lang} alternates={alternates} />
@@ -67,10 +77,67 @@ const alternates = Object.fromEntries(LOCALES.map((l) => [l, blogIndexUrl(l)]));
 						btns[key].setAttribute('aria-pressed', String(v === key));
 					}
 				};
+				// Paging: the grid shows 4 rows per page (at least 6 posts), the list 10.
+				// Every post stays in the HTML, so the page works without JS and for crawlers.
+				const GRID_ROWS = 4, GRID_MIN = 6, LIST_SIZE = 10;
+				const posts = document.getElementById('posts');
+				const pager = document.getElementById('pager');
+				const cards = [...posts.children];
+				let page = Math.max(1, parseInt(new URLSearchParams(location.search).get('page') || '1', 10) || 1);
+				const perPage = () => {
+					if (document.documentElement.dataset.blogView === 'list') return LIST_SIZE;
+					const cols = getComputedStyle(posts).gridTemplateColumns.split(' ').filter(Boolean).length || 1;
+					return Math.max(cols * GRID_ROWS, GRID_MIN);
+				};
+				const btn = (label, target, opts = {}) => {
+					const b = document.createElement('button');
+					b.type = 'button';
+					b.textContent = opts.text ?? String(target);
+					b.setAttribute('aria-label', label);
+					if (opts.cls) b.className = opts.cls;
+					if (opts.current) b.setAttribute('aria-current', 'page');
+					if (opts.disabled) b.disabled = true;
+					else b.addEventListener('click', () => go(target, true));
+					return b;
+				};
+				const render = () => {
+					const size = perPage();
+					const pages = Math.max(1, Math.ceil(cards.length / size));
+					page = Math.min(page, pages);
+					cards.forEach((c, i) => { c.hidden = i < (page - 1) * size || i >= page * size; });
+					pager.replaceChildren();
+					pager.hidden = pages < 2;
+					if (pages < 2) return;
+					pager.append(btn(pager.dataset.prev, page - 1, { text: '\u2039', cls: 'step', disabled: page === 1 }));
+					for (let n = 1; n <= pages; n++) {
+						pager.append(btn(pager.dataset.page.replace('0', String(n)), n, { current: n === page }));
+					}
+					pager.append(btn(pager.dataset.next, page + 1, { text: '\u203A', cls: 'step', disabled: page === pages }));
+				};
+				const go = (n, scroll) => {
+					page = n;
+					render();
+					const url = new URL(location.href);
+					if (page > 1) url.searchParams.set('page', String(page));
+					else url.searchParams.delete('page');
+					history.replaceState(null, '', url);
+					if (scroll) posts.scrollIntoView({ block: 'start' });
+				};
+				// Keep the first visible post on screen when the page size changes.
+				const resize = () => {
+					const first = cards.findIndex((c) => !c.hidden);
+					page = Math.floor(Math.max(first, 0) / perPage()) + 1;
+					go(page, false);
+				};
+
 				apply(document.documentElement.dataset.blogView === 'list' ? 'list' : 'grid');
+				render();
+				let timer;
+				window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(resize, 150); });
 				for (const key of ['grid', 'list']) {
 					btns[key].addEventListener('click', () => {
 						apply(key);
+						resize();
 						try { localStorage.setItem('blogView', key); } catch {}
 					});
 				}
@@ -118,6 +185,41 @@ const alternates = Object.fromEntries(LOCALES.map((l) => [l, blogIndexUrl(l)]));
 		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 		gap: 1.25rem;
 	}
+
+	.posts { scroll-margin-top: 6rem; }
+	.posts :global(.card.post[hidden]) { display: none; }
+
+	.pager {
+		display: flex;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin-top: 2.5rem;
+	}
+	.pager[hidden] { display: none; }
+	.pager :global(button) {
+		min-width: 2.5rem;
+		height: 2.5rem;
+		padding: 0 0.6rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		background: var(--surface);
+		color: var(--text-2);
+		font: inherit;
+		font-size: 0.9rem;
+		cursor: pointer;
+		transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+	}
+	.pager :global(button:hover:not(:disabled)) { color: var(--text); border-color: var(--border-strong); }
+	.pager :global(button[aria-current='page']) {
+		background: var(--surface-2);
+		color: var(--text);
+		border-color: var(--border-strong);
+		font-weight: 600;
+	}
+	.pager :global(button:disabled) { opacity: 0.4; cursor: default; }
+	.pager :global(button.step) { font-size: 1.2rem; line-height: 1; }
+	:global([dir='rtl']) .pager :global(button.step) { transform: scaleX(-1); }
 
 	/* list view */
 	:global(html[data-blog-view='list']) .posts {
