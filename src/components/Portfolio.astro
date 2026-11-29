@@ -1,5 +1,5 @@
 ---
-import { IMPACT, SECTORS } from '../data/impact';
+import { PROJECTS, SECTORS } from '../data/portfolio';
 import { HOME, type Lang } from '../i18n';
 
 interface Props {
@@ -9,19 +9,19 @@ const { lang } = Astro.props;
 const h = HOME[lang];
 ---
 
-<section class="section" id="impact">
+<section class="section" id="portfolio">
 	<div class="section-head">
 		<div>
-			<p class="eyebrow">{h.impactEyebrow}</p>
-			<h2>{h.impactTitle}</h2>
+			<p class="eyebrow">{h.portfolioEyebrow}</p>
+			<h2>{h.portfolioTitle}</h2>
 		</div>
 	</div>
 	<ul class="sectors">
 		{SECTORS.map((s) => <li class="tag" data-sector>{s[lang]}</li>)}
 	</ul>
 	<div class="grid">
-		{IMPACT.map((o) => (
-			<article class="outcome spec" data-impact>
+		{PROJECTS.map((o) => (
+			<article class="project spec" data-project>
 				<p class="sector mono">{o.sector[lang]}</p>
 				<h3>{o.title[lang]}</h3>
 				<p class="body">{o.body[lang]}</p>
@@ -45,7 +45,7 @@ const h = HOME[lang];
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 1rem;
 	}
-	.outcome {
+	.project {
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
@@ -56,7 +56,7 @@ const h = HOME[lang];
 		box-shadow: var(--card-shadow);
 	}
 	.grid { counter-reset: fig; }
-	.outcome { counter-increment: fig; }
+	.project { counter-increment: fig; }
 	.sector::before {
 		content: 'FIG.' counter(fig, decimal-leading-zero) ' · ';
 		color: var(--muted);
