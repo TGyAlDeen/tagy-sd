@@ -3,6 +3,7 @@ title: "Event-driven microservices without losing events: the transactional outb
 description: "How we kept orders, payments, and downstream services consistent on Cloud Run and Spanner using the transactional outbox pattern and task-queue relay workers, and what we'd do differently."
 pubDate: "2026-06-14"
 heroImage: "/blog/hero-outbox.svg"
+thumbnail: "/blog/thumb/outbox.jpg"
 ---
 
 This post is about the transactional outbox pattern as we used it on a consumer e-commerce platform I worked on. I'll explain the bug it prevents, how the outbox and its relay work, why consumers have to be idempotent, how we chained multi-step purchase flows on top of it, and what running it taught us.

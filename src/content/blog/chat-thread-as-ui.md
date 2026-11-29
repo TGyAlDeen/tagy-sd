@@ -3,6 +3,7 @@ title: "Building a product where the UI is a chat thread"
 description: "LIFF token verification, Flex Message carousels, rich menus, and chatbot flows as routing. Chat-platform engineering as a backend discipline."
 pubDate: "2026-08-24"
 heroImage: "/blog/hero-chat.svg"
+thumbnail: "/blog/thumb/chat.jpg"
 ---
 
 This post is about building the backend of a product whose whole user interface was a chat thread. I'll go through the three building blocks the chat platform gives you, how identity works across them, how message cards are composed on the server, and why most of the product logic ended up in the backend.

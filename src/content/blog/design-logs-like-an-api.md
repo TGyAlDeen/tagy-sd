@@ -3,6 +3,7 @@ title: "Design your logs like an API"
 description: "Business questions answered from CloudWatch Logs Insights: log-line contracts, why enriching an existing line beats adding a new one, JSON-escaping gotchas, and the retention trap."
 pubDate: "2026-08-26"
 heroImage: "/blog/hero-logs.svg"
+thumbnail: "/blog/thumb/logs.jpg"
 ---
 
 This post is about answering business questions from application logs, and what that requires of the log lines themselves. I'll describe what made our logs queryable, a change where we first added a new log line and then replaced it with one extra field, three problems that cost us hours, and how the queries became a shared manual.

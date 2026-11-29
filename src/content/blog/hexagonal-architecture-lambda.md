@@ -3,6 +3,7 @@ title: "Hexagonal architecture inside Lambda, with code"
 description: "How fifty-plus TypeScript Lambda functions stayed testable and consistent: ten-line handlers, ports and adapters, and one use case serving API, queue, and batch entrypoints."
 pubDate: "2026-08-05"
 heroImage: "/blog/hero-hexagonal.svg"
+thumbnail: "/blog/thumb/hexagonal.jpg"
 ---
 
 This post shows the internal structure we used for more than fifty TypeScript Lambda functions on one platform. I'll go through the directory layout, the rule that keeps handlers small, how ports let one use case serve several entrypoints, what the consistency gave us, and what it cost.

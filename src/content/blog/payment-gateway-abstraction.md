@@ -3,6 +3,7 @@ title: "One interface, four ways to pay"
 description: "Card with 3DS, wallet, convenience store and direct debit behind a single internal service. How a payment gateway abstraction keeps a provider's quirks out of your order flow."
 pubDate: "2026-06-28"
 heroImage: "/blog/hero-payments.svg"
+thumbnail: "/blog/thumb/payments.jpg"
 ---
 
 This post is about how an e-commerce platform I worked on took payments four different ways while only one service knew anything about the payment provider. I'll go through the boundary we drew, why the four methods are different from each other, how we handled the provider's callbacks, and what I'd do the same way again.

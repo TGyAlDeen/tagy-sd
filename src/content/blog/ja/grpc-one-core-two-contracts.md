@@ -3,6 +3,7 @@ title: "アプリにはgRPC、パートナーにはREST、その後ろに1つの
 description: "モバイルアプリはバックエンドとgRPCで話し、事業者クライアントはRESTで話し、どちらも1つのgRPCコアに行き着きます。gRPCがREST APIと比べて何を変えるのか、何がコストになるのか、頼る前に確かめておきたい設定と抜け穴をまとめました。"
 pubDate: "2026-11-28"
 heroImage: "/blog/hero-grpc.svg"
+thumbnail: "/blog/thumb/grpc.jpg"
 heroImageAlt: "図：モバイルアプリと事業者のAPIクライアントが、1つのタスク内にあるgRPCエッジとRESTエッジという2つのエッジを通って、1つのgRPCコアに到達する。"
 ---
 

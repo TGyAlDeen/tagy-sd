@@ -3,6 +3,7 @@ title: "The lock contention that wasn't in the query plan"
 description: "Up to a thousand concurrent Go workers, each upserting its own user's rows in MySQL, and InnoDB kept detecting deadlocks between them. The gap-lock mechanics, the fix menu ranked, and the deliberately boring choice."
 pubDate: "2026-08-30"
 heroImage: "/blog/hero-locks.svg"
+thumbnail: "/blog/thumb/locks.jpg"
 ---
 
 This post is about a deadlock problem in a nightly Go batch job writing to MySQL. Every worker wrote only its own user's rows, and InnoDB still kept detecting deadlocks between them. I'll go through the symptom, how InnoDB's locks work on an index, why an upsert takes more than a row lock, five ways to fix it ranked, and the one we chose.

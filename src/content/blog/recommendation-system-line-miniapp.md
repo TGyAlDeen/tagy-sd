@@ -3,6 +3,7 @@ title: "Serving ML recommendations inside a LINE mini-app"
 description: "The architecture behind a property-search platform delivered entirely through LINE: a Go backend, LIFF mini-apps, an XGBoost inference service, and the batch pipelines that keep recommendations fresh."
 pubDate: "2026-08-22"
 heroImage: "/blog/hero-reco.svg"
+thumbnail: "/blog/thumb/reco.jpg"
 ---
 
 This post describes how a property-search platform served personalized recommendations inside LINE. I built and ran its backend. I'll cover the services involved, why the model was gradient-boosted trees, why recommendations were computed ahead of time, and how they reached people inside a chat thread.

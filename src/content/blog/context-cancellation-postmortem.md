@@ -3,6 +3,7 @@ title: "When a goroutine is the wrong tool"
 description: "A production postmortem on Go context cancellation: a fire-and-forget cache write inherited the request's context and died with it. The diagnosis, the reverted first fix, and the boring final one."
 pubDate: "2026-07-19"
 heroImage: "/blog/hero-context.svg"
+thumbnail: "/blog/thumb/context.jpg"
 ---
 
 This post is a postmortem of a Go bug in which a cache never seemed to warm up. I'll go through the symptom, the mechanism behind it, the two wrong ways to detach work from a request, the fix (including a first attempt that we reverted), and the review rules we took from it.

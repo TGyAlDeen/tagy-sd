@@ -3,6 +3,7 @@ title: "Two outboxes, one pattern"
 description: "Cloud Tasks for commands, Pub/Sub for events: the same transactional outbox, the same relay shape, the same HTTP delivery. The only real fork is the middle layer, and who owns the routing."
 pubDate: "2026-09-01"
 heroImage: "/blog/hero-two-outboxes.svg"
+thumbnail: "/blog/thumb/two-outboxes.jpg"
 ---
 
 This post is about how one platform used two message systems, Cloud Tasks and Pub/Sub, behind the same transactional outbox pattern. I'll describe what the two paths share, the one place they differ, an example of each, the dedup rule that protects against a relay crash, and why keeping a single transport mattered.

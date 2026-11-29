@@ -3,6 +3,7 @@ title: "Multi-region DR you actually rehearse"
 description: "Tokyo primary, Osaka standby, one Terraform module set: what to replicate, what to rehearse, and why an untested failover plan is a diagram, not a capability."
 pubDate: "2026-08-12"
 heroImage: "/blog/hero-dr.svg"
+thumbnail: "/blog/thumb/dr.jpg"
 ---
 
 This post is about the disaster recovery setup of an enterprise serverless platform I led: Tokyo as the primary region and Osaka as the standby. I'll cover how one set of Terraform modules served both regions, what we replicated and what we chose to rebuild, the failover runbook and what rehearsing it showed us, and the supporting infrastructure that DR reviews tend to skip.

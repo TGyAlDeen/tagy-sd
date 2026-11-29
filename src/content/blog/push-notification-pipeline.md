@@ -3,6 +3,7 @@ title: "The push pipeline that didn't get blocked"
 description: "Notification campaigns as scheduled batch jobs: eligibility and dedup pushed into the audience query, a send log that doubles as the resume checkpoint, throttling against platform quotas, and the two gates I'd add today."
 pubDate: "2026-08-28"
 heroImage: "/blog/hero-push.svg"
+thumbnail: "/blog/thumb/push.jpg"
 ---
 
 This post is about the push notification pipeline of a product that lived inside a chat platform. I'll describe how the campaigns ran, the four checks that kept us from over-messaging people, and two protections the pipeline didn't have that I would build today.

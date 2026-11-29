@@ -3,6 +3,7 @@ title: "gRPC for the app, REST for partners, one core behind both"
 description: "A mobile app speaks gRPC to the backend, business clients speak REST, and both land on one gRPC core. What gRPC changes compared with a REST API, what it costs, and the settings and gaps to check before you rely on it."
 pubDate: "2026-11-28"
 heroImage: "/blog/hero-grpc.svg"
+thumbnail: "/blog/thumb/grpc.jpg"
 heroImageAlt: "Diagram: a mobile app and a business API client reach one gRPC core through two edges, a gRPC edge and a REST edge, inside one task."
 ---
 

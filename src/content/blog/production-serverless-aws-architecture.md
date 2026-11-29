@@ -3,6 +3,7 @@ title: "Serverless in production: lessons from an enterprise AWS platform"
 description: "Fifty-plus Lambda functions, hexagonal architecture, SQS-driven batch pipelines, and multi-region DR on AWS: the structure, queue design, and operational decisions behind an enterprise serverless platform."
 pubDate: "2026-07-26"
 heroImage: "/blog/hero-serverless.svg"
+thumbnail: "/blog/thumb/serverless.jpg"
 ---
 
 This post walks through the architecture of a B2B data-intake platform built entirely serverless on AWS. I led its technical delivery. I'll cover the overall shape of the system, the structure inside the Lambda functions, the queue-based pipeline, the database connection problem, disaster recovery, observability, and the trade-offs we accepted.

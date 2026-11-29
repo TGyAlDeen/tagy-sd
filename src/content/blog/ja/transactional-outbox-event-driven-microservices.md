@@ -3,6 +3,7 @@ title: "イベントを失わないイベント駆動マイクロサービス:Tr
 description: "Cloud RunとSpannerを使ったプラットフォームで、Transactional Outboxパターンとタスクキューのリレーワーカーによって注文・決済・下流サービスの整合性をどう保ったか、そして今なら何を変えるかを説明します。"
 pubDate: "2026-06-14"
 heroImage: "/blog/hero-outbox.svg"
+thumbnail: "/blog/thumb/outbox.jpg"
 ---
 
 この記事では、私が携わっていたコンシューマー向けECプラットフォームでTransactional Outboxパターンをどう使ったかを説明します。このパターンが防ぐバグ、Outboxとリレーの仕組み、コンシューマーが冪等でなければならない理由、その上にどうやって複数ステップの購入フローを連鎖させたか、そして運用から学んだことを順に書いていきます。

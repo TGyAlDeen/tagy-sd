@@ -1,0 +1,18 @@
+Blog card photos. All are CC0 / public domain (found through Openverse), cropped to 2:1 and toned down.
+
+binding.jpg  rawpixel  cc0  https://www.rawpixel.com/image/3305216/free-photo-image-pen-cc0-creative-commons
+chat.jpg  rawpixel  cc0  https://www.rawpixel.com/image/5908077/vintage-telephone-free-public-domain-cc0-image
+context.jpg  rawpixel  cc0  https://www.rawpixel.com/image/5924603/photo-image-background-public-domain-glass
+dr.jpg  rawpixel  cc0  https://www.rawpixel.com/image/5904915/free-public-domain-cc0-photo
+grpc.jpg  rawpixel  cc0  https://www.rawpixel.com/image/8765682/photo-image-vintage-public-domain-women
+hexagonal.jpg  rawpixel  cc0  https://www.rawpixel.com/image/6040507/photo-image-background-texture-public-domain
+locks.jpg  stocksnap  cc0  https://stocksnap.io/photo/padlocks-love-1AUQ82GZRC
+logs.jpg  stocksnap  cc0  https://stocksnap.io/photo/notebook-writing-TNXFPX1WIM
+outbox.jpg  rawpixel  cc0  https://www.rawpixel.com/image/5921212/photo-image-background-public-domain-black
+payments.jpg  stocksnap  cc0  https://stocksnap.io/photo/money-coins-E5RETXVN7R
+push.jpg  rawpixel  cc0  https://www.rawpixel.com/image/5906982/photo-image-public-domain-golden-red
+reco.jpg  rawpixel  cc0  https://www.rawpixel.com/image/448170/free-photo-image-tea-supermarket-food
+sealed.jpg  rawpixel  cc0  https://www.rawpixel.com/image/8717910/photo-image-vintage-public-domain-letter
+serverless.jpg  stocksnap  cc0  https://stocksnap.io/photo/cloud-smoke-XQ2EJD5EF2
+sidecar.jpg  rawpixel  cc0  https://www.rawpixel.com/image/6054551/free-public-domain-cc0-photo
+two-outboxes.jpg  rawpixel  cc0  https://www.rawpixel.com/image/5966768/mailboxes-outdoor
