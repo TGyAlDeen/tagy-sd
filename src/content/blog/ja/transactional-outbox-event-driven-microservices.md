@@ -1,6 +1,7 @@
 ---
 title: "イベントを失わないイベント駆動マイクロサービス:Transactional Outbox の実践"
 description: "Cloud RunとSpannerを使ったプラットフォームで、Transactional Outboxパターンとタスクキューのリレーワーカーによって注文・決済・下流サービスの整合性をどう保ったか、そして今なら何を変えるかを説明します。"
+searchDescription: "Cloud RunとSpannerの上で、注文・決済・その他のサービスの整合性をトランザクショナルアウトボックスで保った方法と、いまなら変える点です。"
 pubDate: "2026-06-14"
 heroImage: "/blog/hero-outbox.svg"
 thumbnail: "/blog/thumb/outbox.jpg"

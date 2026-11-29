@@ -1,6 +1,7 @@
 ---
 title: "Passing data through a system that can't read it back"
 description: "Some services only need to read personal data once, on its way from one party to another. Why it pays to make the service unable to read it afterwards, where that pattern fits, and how one identity-verification system does it with sealed boxes."
+searchDescription: "Some services only need to read personal data once, while passing it on. Here is how to build one that can't read that data again afterwards."
 pubDate: "2026-11-28"
 heroImage: "/blog/hero-sealed.svg"
 thumbnail: "/blog/thumb/sealed.jpg"

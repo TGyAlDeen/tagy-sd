@@ -1,6 +1,7 @@
 ---
 title: "1つのインターフェース、4つの支払い方法"
 description: "3DS付きのカード、ウォレット、コンビニ払い、口座振替を、単一の内部サービスの背後にまとめる。決済ゲートウェイの抽象化が、プロバイダーの癖を注文フローの外に締め出す仕組みです。"
+searchDescription: "3DS付きカード、ウォレット、コンビニ払い、口座振替を1つの社内サービスの裏にまとめ、決済事業者ごとの癖を注文フローに持ち込まない方法です。"
 pubDate: "2026-06-28"
 heroImage: "/blog/hero-payments.svg"
 thumbnail: "/blog/thumb/payments.jpg"

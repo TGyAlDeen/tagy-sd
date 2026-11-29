@@ -1,6 +1,7 @@
 ---
 title: "Design your logs like an API"
 description: "Business questions answered from CloudWatch Logs Insights: log-line contracts, why enriching an existing line beats adding a new one, JSON-escaping gotchas, and the retention trap."
+searchDescription: "You can answer business questions from application logs if the log lines are designed for it. Here is what that takes, using CloudWatch Logs Insights."
 pubDate: "2026-08-26"
 heroImage: "/blog/hero-logs.svg"
 thumbnail: "/blog/thumb/logs.jpg"

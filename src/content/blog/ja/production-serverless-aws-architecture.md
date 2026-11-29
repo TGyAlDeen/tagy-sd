@@ -1,6 +1,7 @@
 ---
 title: "本番のサーバーレス:エンタープライズAWSプラットフォームからの教訓"
 description: "50個超のLambda関数、ヘキサゴナルアーキテクチャ、SQS駆動のバッチパイプライン、マルチリージョンDR。AWS上のエンタープライズ級サーバーレスプラットフォームを支える構造、キュー設計、運用判断。"
+searchDescription: "50以上のLambda関数を本番で動かして学んだことです。コードの構造、キューの設計、別リージョンでの復旧について説明します。"
 pubDate: "2026-07-26"
 heroImage: "/blog/hero-serverless.svg"
 thumbnail: "/blog/thumb/serverless.jpg"

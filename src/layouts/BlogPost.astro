@@ -13,7 +13,7 @@ type Props = CollectionEntry<'blog'>['data'] & {
 	alternates?: Partial<Record<Lang, string>>;
 };
 
-const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, tags = [], lang = 'en', alternates } = Astro.props;
+const { title, description, searchDescription, pubDate, updatedDate, heroImage, heroImageAlt, tags = [], lang = 'en', alternates } = Astro.props;
 ---
 
 <!doctype html>
@@ -21,7 +21,7 @@ const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, tags 
 	<head>
 		<BaseHead
 			title={title}
-			description={description}
+			description={searchDescription}
 			image={heroImage}
 			type="article"
 			publishedTime={pubDate}

@@ -1,6 +1,7 @@
 ---
 title: "Two outboxes, one pattern"
 description: "Cloud Tasks for commands, Pub/Sub for events: the same transactional outbox, the same relay shape, the same HTTP delivery. The only real fork is the middle layer, and who owns the routing."
+searchDescription: "One outbox pattern, used twice: Cloud Tasks delivers commands and Pub/Sub delivers events. Here is what stays the same and the one part that differs."
 pubDate: "2026-09-01"
 heroImage: "/blog/hero-two-outboxes.svg"
 thumbnail: "/blog/thumb/two-outboxes.jpg"

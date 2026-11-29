@@ -1,6 +1,7 @@
 ---
 title: "Building a product where the UI is a chat thread"
 description: "LIFF token verification, Flex Message carousels, rich menus, and chatbot flows as routing. Chat-platform engineering as a backend discipline."
+searchDescription: "What the backend has to do when a product's whole interface is a LINE chat: verify LIFF tokens, build carousels and rich menus, and route each message."
 pubDate: "2026-08-24"
 heroImage: "/blog/hero-chat.svg"
 thumbnail: "/blog/thumb/chat.jpg"

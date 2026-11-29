@@ -135,6 +135,21 @@ for (const lang of LANGS) {
 	for (const c of checks) c(lang, home, about);
 }
 
+// --- blog: every post has a short search description (155 chars en, 90 ja) ---
+{
+	const { readdirSync } = await import('node:fs');
+	for (const [dir, max] of [['dist/blog', 155], ['dist/ja/blog', 90]]) {
+		const over = readdirSync(dir, { withFileTypes: true })
+			.filter((d) => d.isDirectory() && existsSync(`${dir}/${d.name}/index.html`))
+			.filter((d) => {
+				const m = readFileSync(`${dir}/${d.name}/index.html`, 'utf8').match(/<meta name="description" content="([^"]*)"/);
+				return !m || [...text(m[1])].length > max || m[1].length === 0;
+			})
+			.map((d) => d.name);
+		check(`[${dir}] search descriptions within ${max} characters${over.length ? `: ${over.join(', ')}` : ''}`, over.length === 0);
+	}
+}
+
 if (failures) {
 	console.error(`\n${failures} check(s) failed`);
 	process.exit(1);

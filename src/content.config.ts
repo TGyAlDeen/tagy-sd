@@ -10,6 +10,9 @@ const blog = defineCollection({
 	schema: z.object({
 		title: z.string(),
 		description: z.string(),
+		// Short plain-language summary for search results and link previews.
+		// Required: at most 155 characters in English, 90 in Japanese (checked in scripts/check-home.mjs).
+		searchDescription: z.string().max(155),
 		// Transform string to Date object
 		pubDate: z.coerce.date(),
 		updatedDate: z.coerce.date().optional(),

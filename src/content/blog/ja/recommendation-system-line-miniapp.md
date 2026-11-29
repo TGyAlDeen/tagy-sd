@@ -1,6 +1,7 @@
 ---
 title: "LINEミニアプリの中でMLレコメンドを届ける"
 description: "LINEだけで完結する物件探しプラットフォームの裏側にあるアーキテクチャです。Goバックエンド、LIFFミニアプリ、XGBoost推論サービス、そしてレコメンドを新鮮に保つバッチパイプラインを説明します。"
+searchDescription: "物件検索サービスをLINEの中だけで動かす構成です。Goのバックエンド、LIFFミニアプリ、機械学習の推論サービス、それを支えるバッチ処理を説明します。"
 pubDate: "2026-08-22"
 heroImage: "/blog/hero-reco.svg"
 thumbnail: "/blog/thumb/reco.jpg"

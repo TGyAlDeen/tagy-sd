@@ -1,6 +1,7 @@
 ---
 title: "サービスメッシュなしのサービス間認証"
 description: "Cloud Run上のサイドカープロキシパターンです。イングレス認証、中央の内部APIハブを経由するエグレス、パスベースルーティングを担う内部ロードバランサーによって、サービスメッシュの重さなしに必要な利点だけを得ました。"
+searchDescription: "Cloud Run上のGoサービス同士の呼び出しを、サービスメッシュなしで認証する方法です。サイドカープロキシと内部ロードバランサーを使います。"
 pubDate: "2026-07-12"
 heroImage: "/blog/hero-sidecar.svg"
 thumbnail: "/blog/thumb/sidecar.jpg"

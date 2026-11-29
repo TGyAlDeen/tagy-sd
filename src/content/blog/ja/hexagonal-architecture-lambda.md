@@ -1,6 +1,7 @@
 ---
 title: "Lambdaの中のヘキサゴナルアーキテクチャ(コード付き)"
 description: "50個超のTypeScript Lambda関数がテスト可能で一貫性を保てた理由:10行のハンドラー、ポートとアダプター、そしてAPI・キュー・バッチの3つの入口に仕える1つのユースケース。"
+searchDescription: "50以上のTypeScript製Lambda関数をテストしやすく保った方法です。短いハンドラ、ポートとアダプタ、API・キュー・バッチで共有するユースケースを説明します。"
 pubDate: "2026-08-05"
 heroImage: "/blog/hero-hexagonal.svg"
 thumbnail: "/blog/thumb/hexagonal.jpg"

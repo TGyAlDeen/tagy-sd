@@ -1,6 +1,7 @@
 ---
 title: "Multi-region DR you actually rehearse"
 description: "Tokyo primary, Osaka standby, one Terraform module set: what to replicate, what to rehearse, and why an untested failover plan is a diagram, not a capability."
+searchDescription: "Tokyo is primary and Osaka is standby, built from one set of Terraform modules. What to replicate, what to rehearse, and why a failover needs testing."
 pubDate: "2026-08-12"
 heroImage: "/blog/hero-dr.svg"
 thumbnail: "/blog/thumb/dr.jpg"
