@@ -1,6 +1,7 @@
 ---
 title: "goroutineが間違った道具になるとき"
 description: "Goのコンテキストキャンセルを巡る本番ポストモーテム:fire-and-forgetのキャッシュ書き込みがリクエストのcontextを継承し、リクエストと一緒に死んだ。診断、差し戻された最初の修正、そして退屈な最終修正。"
+searchDescription: "goroutineで始めたキャッシュ書き込みがキャンセルされ続けました。ハンドラが戻ると終わるリクエストのcontextを使っていたためです。原因と修正を説明します。"
 pubDate: "2026-07-19"
 heroImage: "/blog/hero-context.svg"
 thumbnail: "/blog/thumb/context.jpg"

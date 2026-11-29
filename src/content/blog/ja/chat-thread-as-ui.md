@@ -1,6 +1,7 @@
 ---
 title: "UIがチャットスレッドであるプロダクトを作る"
 description: "LIFFトークンの検証、Flex Messageカルーセル、リッチメニュー、ルーティングとしてのチャットボットフロー。チャットプラットフォームのエンジニアリングを、バックエンドの規律として捉え直します。"
+searchDescription: "画面のすべてがLINEのトークであるプロダクトで、バックエンドに必要なことです。LIFFトークンの検証、カルーセルとリッチメニュー、ルーティングを説明します。"
 pubDate: "2026-08-24"
 heroImage: "/blog/hero-chat.svg"
 thumbnail: "/blog/thumb/chat.jpg"

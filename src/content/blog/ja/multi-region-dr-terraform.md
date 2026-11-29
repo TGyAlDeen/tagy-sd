@@ -1,6 +1,7 @@
 ---
 title: "実際にリハーサルするマルチリージョンDR"
 description: "東京プライマリ、大阪スタンバイ、Terraformモジュールは1セット:何をレプリケーションし、何をリハーサルするか。テストされていないフェイルオーバー計画が能力ではなく図である理由。"
+searchDescription: "東京をプライマリ、大阪をスタンバイとし、1組のTerraformモジュールで構築します。何を複製し、何を訓練し、なぜフェイルオーバーに検証が必要かを説明します。"
 pubDate: "2026-08-12"
 heroImage: "/blog/hero-dr.svg"
 thumbnail: "/blog/thumb/dr.jpg"

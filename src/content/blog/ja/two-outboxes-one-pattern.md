@@ -1,6 +1,7 @@
 ---
 title: "2つのOutbox、1つのパターン"
 description: "コマンドにはCloud Tasks、イベントにはPub/Sub。同じTransactional Outbox、同じリレーの形、同じHTTP配送。本当の分岐点は中間層、そしてルーティングを誰が所有するかです。"
+searchDescription: "同じアウトボックスパターンを2か所で使います。コマンドはCloud Tasks、イベントはPub/Subで届けます。共通する部分と、唯一違う部分を説明します。"
 pubDate: "2026-09-01"
 heroImage: "/blog/hero-two-outboxes.svg"
 thumbnail: "/blog/thumb/two-outboxes.jpg"

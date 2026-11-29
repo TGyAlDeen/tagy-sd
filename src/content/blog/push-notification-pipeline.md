@@ -1,6 +1,7 @@
 ---
 title: "The push pipeline that didn't get blocked"
 description: "Notification campaigns as scheduled batch jobs: eligibility and dedup pushed into the audience query, a send log that doubles as the resume checkpoint, throttling against platform quotas, and the two gates I'd add today."
+searchDescription: "How we send notification campaigns as scheduled batch jobs: who gets a message, how a send log lets a failed job resume, and how we stay under quotas."
 pubDate: "2026-08-28"
 heroImage: "/blog/hero-push.svg"
 thumbnail: "/blog/thumb/push.jpg"

@@ -1,6 +1,7 @@
 ---
 title: "Serving ML recommendations inside a LINE mini-app"
 description: "The architecture behind a property-search platform delivered entirely through LINE: a Go backend, LIFF mini-apps, an XGBoost inference service, and the batch pipelines that keep recommendations fresh."
+searchDescription: "How a property-search service runs entirely inside LINE: a Go backend, LIFF mini-apps, a machine-learning service, and the batch jobs that feed it."
 pubDate: "2026-08-22"
 heroImage: "/blog/hero-reco.svg"
 thumbnail: "/blog/thumb/reco.jpg"

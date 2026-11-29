@@ -1,6 +1,7 @@
 ---
 title: "One interface, four ways to pay"
 description: "Card with 3DS, wallet, convenience store and direct debit behind a single internal service. How a payment gateway abstraction keeps a provider's quirks out of your order flow."
+searchDescription: "Cards with 3DS, wallets, convenience-store payments and direct debit sit behind one internal service, so a provider's quirks stay out of the order flow."
 pubDate: "2026-06-28"
 heroImage: "/blog/hero-payments.svg"
 thumbnail: "/blog/thumb/payments.jpg"

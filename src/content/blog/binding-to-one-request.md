@@ -1,6 +1,7 @@
 ---
 title: "Binding an identity check to one request"
 description: "A valid card and a valid signature prove the card is real. They don't prove the person agreed to this request. How a digest ties the card's signature to one specific check, what the client sends, what the provider verifies, and the limit you have to be honest about."
+searchDescription: "A real ID card and a valid signature don't show that the person approved this particular check. Here is how the signature gets tied to one request."
 pubDate: "2026-11-29"
 heroImage: "/blog/hero-binding.svg"
 thumbnail: "/blog/thumb/binding.jpg"

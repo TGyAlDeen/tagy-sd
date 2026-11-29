@@ -1,6 +1,7 @@
 ---
 title: "When a goroutine is the wrong tool"
 description: "A production postmortem on Go context cancellation: a fire-and-forget cache write inherited the request's context and died with it. The diagnosis, the reverted first fix, and the boring final one."
+searchDescription: "A cache write started in a goroutine kept getting cancelled, because it used the request's context, which ends when the handler returns. Here is the fix."
 pubDate: "2026-07-19"
 heroImage: "/blog/hero-context.svg"
 thumbnail: "/blog/thumb/context.jpg"

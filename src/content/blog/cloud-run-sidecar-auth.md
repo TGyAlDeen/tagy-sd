@@ -1,6 +1,7 @@
 ---
 title: "Service-to-service auth without a service mesh"
 description: "A sidecar proxy pattern on Cloud Run: ingress authentication, egress through a central internal API hub, and an internal load balancer doing the routing. The benefits of a mesh that we needed, without its weight."
+searchDescription: "How a dozen Go services on Cloud Run authenticate calls to each other without a service mesh, using a sidecar proxy and an internal load balancer."
 pubDate: "2026-07-12"
 heroImage: "/blog/hero-sidecar.svg"
 thumbnail: "/blog/thumb/sidecar.jpg"
