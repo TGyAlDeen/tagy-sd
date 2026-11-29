@@ -4,6 +4,7 @@ description: "A sidecar proxy pattern on Cloud Run: ingress authentication, egre
 pubDate: "2026-07-12"
 heroImage: "/blog/hero-sidecar.svg"
 thumbnail: "/blog/thumb/sidecar.jpg"
+tags: [gcp, security, architecture]
 ---
 
 We had a dozen Go microservices on Cloud Run, all calling each other, and we had to authenticate those calls without a service mesh.

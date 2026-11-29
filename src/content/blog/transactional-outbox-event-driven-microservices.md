@@ -4,6 +4,7 @@ description: "How we kept orders, payments, and downstream services consistent o
 pubDate: "2026-06-14"
 heroImage: "/blog/hero-outbox.svg"
 thumbnail: "/blog/thumb/outbox.jpg"
+tags: [messaging, gcp, database]
 ---
 
 A payment gets captured. The order it belongs to stays frozen, nothing crashes, no alarm fires, and the system has just quietly started disagreeing with itself. The only way you'd find out is a reconciliation query.

@@ -4,6 +4,7 @@ description: "3DS付きのカード、ウォレット、コンビニ払い、口
 pubDate: "2026-06-28"
 heroImage: "/blog/hero-payments.svg"
 thumbnail: "/blog/thumb/payments.jpg"
+tags: [api-design, architecture]
 ---
 
 この記事では、私が携わったあるECプラットフォームの話をします。4つの異なる方法で決済を受け付けながら、決済プロバイダーについて知っているサービスはたった1つだけでした。

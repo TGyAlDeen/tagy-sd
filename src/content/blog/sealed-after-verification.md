@@ -5,6 +5,7 @@ pubDate: "2026-11-28"
 heroImage: "/blog/hero-sealed.svg"
 thumbnail: "/blog/thumb/sealed.jpg"
 heroImageAlt: "Diagram: the business client sends its public key, the mobile app sends card data, the core checks it with the provider, seals each personal field to the client's key and stores only ciphertext; the client opens the result with its private key."
+tags: [security, identity, go]
 ---
 
 In [the gRPC post](/blog/grpc-one-core-two-contracts/) I said the core of that system "owns the state, the cryptography and the call to the external provider", and then I kept going as if "the cryptography" didn't need explaining. It does. So this post is me explaining it, and the idea is simple to say: the platform checks a person's ID, and afterwards it can't read the personal data it just checked.

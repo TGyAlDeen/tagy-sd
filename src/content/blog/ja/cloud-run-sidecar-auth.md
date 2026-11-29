@@ -4,6 +4,7 @@ description: "Cloud Run上のサイドカープロキシパターンです。イ
 pubDate: "2026-07-12"
 heroImage: "/blog/hero-sidecar.svg"
 thumbnail: "/blog/thumb/sidecar.jpg"
+tags: [gcp, security, architecture]
 ---
 
 Cloud Run上で十数のGoマイクロサービスが互いを呼び出し合っていて、その呼び出しをサービスメッシュなしで認証する必要がありました。

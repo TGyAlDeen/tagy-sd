@@ -5,14 +5,15 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import LangRouter from '../components/LangRouter.astro';
-import { DIR, DATE_LOCALE, type Lang } from '../i18n';
+import { DIR, DATE_LOCALE, UI, blogIndexUrl, type Lang } from '../i18n';
+import { tagLabel } from '../tags';
 
 type Props = CollectionEntry<'blog'>['data'] & {
 	lang?: Lang;
 	alternates?: Partial<Record<Lang, string>>;
 };
 
-const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, lang = 'en', alternates } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, tags = [], lang = 'en', alternates } = Astro.props;
 ---
 
 <!doctype html>
@@ -41,6 +42,13 @@ const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, lang 
 					</div>
 					<h1>{title}</h1>
 					<p class="desc">{description}</p>
+					{tags.length > 0 && (
+						<ul class="tags" aria-label={UI[lang].topics}>
+							{tags.map((t) => (
+								<li><a class="tag" href={`${blogIndexUrl(lang)}?tag=${t}`}>{tagLabel(t, lang)}</a></li>
+							))}
+						</ul>
+					)}
 				</header>
 				{heroImage && <img class="hero-image" width={1020} height={510} src={heroImage} alt={heroImageAlt ?? ''} />}
 				<div class="prose">
@@ -59,6 +67,9 @@ const { title, description, pubDate, updatedDate, heroImage, heroImageAlt, lang 
 	.meta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
 	h1 { font-size: clamp(2rem, 4.5vw, 2.75rem); }
 	.desc { font-size: 1.125rem; color: var(--text-2); margin: 0; }
+	.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.1rem 0 0; padding: 0; list-style: none; }
+	.tags a { font-size: 0.78rem; padding: 0.3rem 0.65rem; transition: color 0.15s ease, border-color 0.15s ease; }
+	.tags a:hover { text-decoration: none; color: var(--accent-text); border-color: var(--accent); }
 	.hero-image { display: block; width: 100%; margin: 0 0 2.5rem; border-radius: var(--radius); border: 1px solid var(--border); }
 	.prose { font-size: 1.05rem; color: var(--text); }
 	.prose :global(h2) { margin-top: 2.5rem; font-size: 1.6rem; }

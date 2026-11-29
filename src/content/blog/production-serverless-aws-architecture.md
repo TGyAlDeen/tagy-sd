@@ -4,6 +4,7 @@ description: "Fifty-plus Lambda functions, hexagonal architecture, SQS-driven ba
 pubDate: "2026-07-26"
 heroImage: "/blog/hero-serverless.svg"
 thumbnail: "/blog/thumb/serverless.jpg"
+tags: [serverless, aws, architecture]
 ---
 
 I led the technical delivery of a B2B data-intake platform, built entirely serverless on AWS. The requirement sounds small when someone first describes it to you.

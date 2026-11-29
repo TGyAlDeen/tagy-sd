@@ -4,6 +4,7 @@ description: "Up to a thousand concurrent Go workers, each upserting its own use
 pubDate: "2026-08-30"
 heroImage: "/blog/hero-locks.svg"
 thumbnail: "/blog/thumb/locks.jpg"
+tags: [database, concurrency, go]
 ---
 
 Every worker touched only its own user's rows, and InnoDB kept detecting deadlocks between them anyway. That's the problem this post is about, and it comes from a nightly Go batch job that writes to MySQL.

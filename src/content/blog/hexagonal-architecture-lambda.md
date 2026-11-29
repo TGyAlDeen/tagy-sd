@@ -4,6 +4,7 @@ description: "How fifty-plus TypeScript Lambda functions stayed testable and con
 pubDate: "2026-08-05"
 heroImage: "/blog/hero-hexagonal.svg"
 thumbnail: "/blog/thumb/hexagonal.jpg"
+tags: [architecture, aws, serverless]
 ---
 
 Fifty-plus TypeScript Lambda functions, one platform, and a team that rotated in and out of the codebase. This post is about the internal structure that kept all fifty of them testable and consistent, instead of fifty slightly different ways of solving the same problem.
