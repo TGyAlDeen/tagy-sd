@@ -7,7 +7,6 @@ import Footer from './Footer.astro';
 import PostCard from './PostCard.astro';
 import Icon from './Icon.astro';
 import LangRouter from './LangRouter.astro';
-import { SITE_DESCRIPTION } from '../consts';
 import { DIR, UI, BLOG_LOCALES, blogIndexUrl, type Lang } from '../i18n';
 import { TAG_SLUGS, tagLabel } from '../tags';
 
@@ -28,7 +27,7 @@ const topics = TAG_SLUGS.map((tag) => ({ tag, count: posts.filter((p) => p.data.
 <!doctype html>
 <html lang={lang} dir={DIR[lang]}>
 	<head>
-		<BaseHead title={t.blog} description={SITE_DESCRIPTION} lang={lang} alternates={alternates} />
+		<BaseHead title={t.blog} description={t.postsLine(posts.length)} lang={lang} alternates={alternates} />
 		<script is:inline>
 			// Restore the saved view before first paint to avoid a grid->list flash.
 			try {
@@ -65,7 +64,7 @@ const topics = TAG_SLUGS.map((tag) => ({ tag, count: posts.filter((p) => p.data.
 				))}
 			</div>
 			<div class="posts" id="posts">
-				{posts.map((post) => <PostCard post={post} showImage />)}
+				{posts.map((post, i) => <PostCard post={post} showImage heading="h2" eager={i < 3} />)}
 			</div>
 			<nav
 				class="pager"
@@ -309,7 +308,7 @@ const topics = TAG_SLUGS.map((tag) => ({ tag, count: posts.filter((p) => p.data.
 	}
 	:global(html[data-blog-view='list']) .posts :global(.card.post .cover) { display: none; }
 	:global(html[data-blog-view='list']) .posts :global(.card.post .date) { grid-area: date; }
-	:global(html[data-blog-view='list']) .posts :global(.card.post h3) { grid-area: title; font-size: 1rem; }
+	:global(html[data-blog-view='list']) .posts :global(.card.post .post-title) { grid-area: title; font-size: 1rem; }
 	:global(html[data-blog-view='list']) .posts :global(.card.post p) {
 		grid-area: desc;
 		display: -webkit-box;
