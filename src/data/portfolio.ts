@@ -44,13 +44,17 @@ export const PROJECTS: Project[] = [
 	},
 	{
 		sector: { en: 'FinTech', ja: 'FinTech', ar: 'FinTech' },
-		title: { en: 'FinTech platform: Java-to-Kotlin migration', ja: 'FinTechプラットフォームのJavaからKotlinへの移行', ar: 'ترحيل منصة FinTech من Java إلى Kotlin' },
-		body: {
-			en: 'Tens of millions of people manage their money on a platform I helped deliver — and it stayed fast through a full Java-to-Kotlin rewrite.',
-			ja: '数千万人が日々お金を管理するプラットフォームの開発に携わり、JavaからKotlinへの全面移行のあいだも速さを保ちました。',
-			ar: 'يدير عشرات الملايين من الناس أموالهم عبر منصة شاركتُ في تسليمها، وبقيت سريعة طوال إعادة كتابتها بالكامل من Java إلى Kotlin.',
+		title: {
+			en: 'FinTech platform: Kotlin migration and sending money in chat',
+			ja: 'FinTechプラットフォーム:Kotlin移行とチャット内送金',
+			ar: 'منصة FinTech: الترحيل إلى Kotlin وإرسال الأموال داخل المحادثة',
 		},
-		tech: 'Kotlin · p95 ≈ 160 ms',
+		body: {
+			en: 'Tens of millions of people manage their money on a platform I helped deliver. The work covered a full Java-to-Kotlin rewrite, which stayed fast throughout, and a new chat feature for sending money to friends inside the conversation.',
+			ja: '数千万人が日々お金を管理するプラットフォームの開発に携わりました。JavaからKotlinへの全面移行のあいだも速さを保ち、あわせてチャットの中で友だちに送金できる新機能を届けました。',
+			ar: 'يدير عشرات الملايين من الناس أموالهم عبر منصة شاركتُ في تسليمها. شمل العمل إعادة كتابتها بالكامل من Java إلى Kotlin مع بقائها سريعة، وميزة محادثة جديدة لإرسال الأموال إلى الأصدقاء داخل المحادثة نفسها.',
+		},
+		tech: 'Kotlin · chat payments · p95 ≈ 160 ms',
 	},
 	{
 		sector: { en: 'Logistics', ja: '物流', ar: 'اللوجستيات' },
@@ -118,11 +122,11 @@ export const PROJECTS: Project[] = [
 	},
 	{
 		sector: { en: 'Internal tooling', ja: '社内ツール', ar: 'أدوات داخلية' },
-		title: { en: 'Go project template for client work', ja: 'クライアント案件向けGoプロジェクトテンプレート', ar: 'قالب مشاريع Go لمشاريع العملاء' },
+		title: { en: 'Go project template for engineering teams', ja: 'エンジニアリングチーム向けGoプロジェクトテンプレート', ar: 'قالب مشاريع Go للفرق الهندسية' },
 		body: {
-			en: 'A Go server template with LINE integration that has bootstrapped four client projects and counting.',
-			ja: 'LINE連携を備えたGoサーバーのテンプレート。4件以上のクライアント案件の立ち上げに使われています。',
-			ar: 'قالب خادم Go مع تكامل LINE، انطلقت منه أكثر من أربعة مشاريع عملاء حتى الآن.',
+			en: 'A Go server template with LINE integration that engineering teams have used to start four projects and counting.',
+			ja: 'LINE連携を備えたGoサーバーのテンプレート。エンジニアリングチームが4件以上のプロジェクトの立ち上げに使っています。',
+			ar: 'قالب خادم Go مع تكامل LINE، استخدمته الفرق الهندسية لبدء أكثر من أربعة مشاريع حتى الآن.',
 		},
 		tech: 'Go · Echo · LINE',
 	},
