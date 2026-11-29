@@ -1,7 +1,7 @@
 ---
 import HomePage from '../../components/HomePage.astro';
 import { getCollection } from 'astro:content';
-import { postLang, type Lang } from '../../i18n';
+import { postLang, blogLang, type Lang } from '../../i18n';
 
 export function getStaticPaths() {
 	return [{ params: { lang: 'ja' } }, { params: { lang: 'ar' } }];
@@ -9,7 +9,7 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as Lang;
 const posts = (await getCollection('blog'))
-	.filter((p) => postLang(p.id) === lang)
+	.filter((p) => postLang(p.id) === blogLang(lang))
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
 	.slice(0, 3);
 ---
