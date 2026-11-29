@@ -11,11 +11,13 @@ type Props = { post: CollectionEntry<'blog'>; showImage?: boolean; heading?: 'h2
 const { post, showImage = false, heading: H = 'h3', eager = false } = Astro.props;
 const { title, description, pubDate, heroImage, thumbnail, tags } = post.data;
 const cover = thumbnail ?? heroImage;
+// Photo thumbnails have 640px and 1200px WebP twins next to the JPG original.
+const webp = cover?.match(/^(\/blog\/thumb\/[\w-]+)\.jpg$/)?.[1];
 const lang = postLang(post.id);
 ---
 
 <a class="card post spec" href={postUrl(post.id)} data-tags={tags.join(' ')}>
-	{showImage && cover && <img class="cover" src={cover} alt="" width={720} height={360} loading={eager ? 'eager' : 'lazy'} decoding="async" />}
+	{showImage && cover && <img class="cover" src={webp ? `${webp}-640.webp` : cover} srcset={webp && `${webp}-640.webp 640w, ${webp}-1200.webp 1200w`} sizes={webp && '(max-width: 700px) 92vw, 400px'} alt="" width={720} height={360} loading={eager ? 'eager' : 'lazy'} decoding="async" />}
 	<div class="date mono muted"><FormattedDate date={pubDate} locale={DATE_LOCALE[lang]} /></div>
 	<H class="post-title">{title}</H>
 	<p>{description}</p>
